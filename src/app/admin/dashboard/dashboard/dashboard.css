@@ -1,0 +1,12 @@
+.donut-chart {
+  background: conic-gradient(
+    #16A36A 0% 37.5%,
+    #F59E0B 37.5% 62.5%,
+    #E84B83 62.5% 83.33%,
+    #16A6A0 83.33% 100%
+  );
+  transform: rotate(-90deg);
+}
+.donut-chart > div {
+  transform: rotate(90deg);
+}

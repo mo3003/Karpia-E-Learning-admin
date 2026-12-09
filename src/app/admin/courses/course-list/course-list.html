@@ -1,1 +1,167 @@
-<p>course-list works!</p>
+<div class="p-6">
+  <!-- Top Page Header (if not already in your layout shell) -->
+  <div class="mb-6 flex items-center justify-between">
+    <h1 class="text-xl font-semibold text-slate-800">Courses</h1>
+    <a
+      routerLink="/courses/create"
+      class="inline-flex items-center gap-2 rounded-lg bg-[#3B2366] px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-[#2E1A52] transition"
+    >
+      <span>New Course</span>
+    </a>
+  </div>
+
+  <!-- Main Card -->
+  <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+    <!-- Toolbar: List/Grid + Sort -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="inline-flex rounded-lg bg-[#F1F2F6] p-1">
+        <button
+          type="button"
+          (click)="viewMode.set('list')"
+          class="inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-medium transition"
+          [ngClass]="viewMode() === 'list' ? 'bg-[#3B2366] text-white' : 'text-slate-600 hover:text-slate-900'"
+        >
+          <span>List</span>
+        </button>
+        <button
+          type="button"
+          (click)="viewMode.set('grid')"
+          class="inline-flex items-center gap-2 rounded-md px-4 py-2 text-xs font-medium transition"
+          [ngClass]="viewMode() === 'grid' ? 'bg-[#3B2366] text-white' : 'text-slate-600 hover:text-slate-900'"
+        >
+          <span>Grid</span>
+        </button>
+      </div>
+
+      <select
+        [value]="sortDirection()"
+        (change)="onDropdownSort($any($event.target).value)"
+        class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 focus:border-[#3B2366] focus:outline-none"
+      >
+        <option value="asc">Sort: A-Z</option>
+        <option value="desc">Sort: Z-A</option>
+      </select>
+    </div>
+
+    <!-- List View -->
+    @if (viewMode() === 'list') {
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left">
+          <thead>
+            <tr class="bg-[#F7F6FA] text-xs font-medium text-slate-500">
+              <th class="rounded-l-lg py-3.5 pl-24 pr-4">
+                <button type="button" (click)="toggleColumnSort('title')" class="inline-flex items-center gap-1.5 hover:text-slate-800">
+                  <span>⇅</span>
+                  <span>Courses Title</span>
+                </button>
+              </th>
+              <th class="px-4 py-3.5">
+                <button type="button" (click)="toggleColumnSort('category')" class="inline-flex items-center gap-1.5 hover:text-slate-800">
+                  <span>⇅</span>
+                  <span>Categories</span>
+                </button>
+              </th>
+              <th class="px-4 py-3.5">
+                <button type="button" (click)="toggleColumnSort('unitsCount')" class="inline-flex items-center gap-1.5 hover:text-slate-800">
+                  <span>⇅</span>
+                  <span>Units</span>
+                </button>
+              </th>
+              <th class="px-4 py-3.5">
+                <button type="button" (click)="toggleColumnSort('publishDate')" class="inline-flex items-center gap-1.5 hover:text-slate-800">
+                  <span>⇅</span>
+                  <span>Publish Date</span>
+                </button>
+              </th>
+              <th class="rounded-r-lg px-4 py-3.5 text-right"></th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-slate-100 text-sm">
+            @for (course of sortedCourses(); track course.id) {
+              <tr class="transition hover:bg-slate-50/70">
+                <td class="px-4 py-4">
+                  <div class="flex items-center gap-5">
+                    <img
+                      [src]="course.thumbnail"
+                      [alt]="course.title"
+                      class="h-12 w-14 shrink-0 rounded-md object-cover bg-slate-100"
+                    />
+                    <span class="max-w-[200px] font-semibold leading-snug text-slate-800">
+                      {{ course.title }}
+                    </span>
+                  </div>
+                </td>
+                <td class="px-4 py-4 text-slate-600">{{ course.category }}</td>
+                <td class="px-4 py-4 text-slate-600">{{ course.unitsCount }} Videos</td>
+                <td class="px-4 py-4 text-slate-600">{{ course.publishDate }}</td>
+                <td class="px-4 py-4">
+                  <div class="flex items-center justify-end gap-3 text-slate-500">
+                    <button type="button" (click)="editCourse(course)" class="hover:text-[#3B2366]" title="View">👁</button>
+                    <button type="button" (click)="editCourse(course)" class="hover:text-[#3B2366]" title="Edit">✏️</button>
+                    <button type="button" (click)="deleteCourse(course)" class="hover:text-red-600" title="Delete">🗑</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <!-- Grid View -->
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        @for (course of sortedCourses(); track course.id) {
+          <div class="flex flex-col justify-between rounded-xl border border-slate-200 p-4 transition hover:shadow-xs">
+            <div>
+              <img [src]="course.thumbnail" [alt]="course.title" class="mb-3 h-36 w-full rounded-lg bg-slate-100 object-cover" />
+              <span class="rounded-full bg-[#F3F0FA] px-2.5 py-1 text-xs font-medium text-[#3B2366]">
+                {{ course.category }}
+              </span>
+              <h3 class="mt-2 font-semibold text-slate-800">{{ course.title }}</h3>
+              <p class="mt-1 text-xs text-slate-500">{{ course.unitsCount }} Videos · {{ course.publishDate }}</p>
+            </div>
+            <div class="mt-4 flex justify-end gap-3 border-t border-slate-100 pt-3 text-sm text-slate-500">
+              <button type="button" (click)="editCourse(course)" class="hover:text-[#3B2366]">👁</button>
+              <button type="button" (click)="editCourse(course)" class="hover:text-[#3B2366]">✏️</button>
+              <button type="button" (click)="deleteCourse(course)" class="hover:text-red-600">🗑</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Pagination -->
+    <div class="mt-8 flex items-center justify-between text-xs text-slate-500">
+      <button
+        type="button"
+        (click)="goToPage(currentPage() - 1)"
+        [disabled]="currentPage() === 1"
+        class="rounded-md border border-slate-200 px-3.5 py-2 font-medium hover:bg-slate-50 disabled:opacity-40"
+      >
+        « Prev
+      </button>
+
+      <div class="flex items-center gap-1">
+        @for (page of pages; track page) {
+          <button
+            type="button"
+            (click)="goToPage(page)"
+            class="h-8 w-8 rounded-md font-medium transition"
+            [ngClass]="currentPage() === page ? 'bg-[#3B2366] text-white' : 'hover:bg-slate-100'"
+          >
+            {{ page }}
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        (click)="goToPage(currentPage() + 1)"
+        [disabled]="currentPage() === pages.length"
+        class="rounded-md border border-slate-200 px-3.5 py-2 font-medium hover:bg-slate-50 disabled:opacity-40"
+      >
+        Next »
+      </button>
+    </div>
+  </div>
+</div>

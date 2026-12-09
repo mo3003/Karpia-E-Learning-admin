@@ -2,8 +2,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { CourseService } from '../../../services/course.service'; 
-import { Course } from '../../../models/course.model'; 
+import { CourseService } from '../../../../services/course.service'; 
+import { Course } from '../../../../models/course.model'; 
 
 type SortField = 'title' | 'category' | 'unitsCount' | 'publishDate';
 

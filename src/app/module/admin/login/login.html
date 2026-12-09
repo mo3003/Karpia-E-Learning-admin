@@ -1,0 +1,26 @@
+<main class="flex min-h-screen items-center justify-center bg-[#f2f1f8] px-4 py-10">
+  <section class="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl sm:p-10">
+    <div class="mb-8 text-center">
+      <div class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-[#361858] text-2xl font-bold text-white">K</div>
+      <h1 class="text-2xl font-bold text-slate-900">Admin login</h1>
+      <p class="mt-2 text-sm text-slate-500">Sign in to manage courses and students.</p>
+    </div>
+    <form (ngSubmit)="onLogin()" class="space-y-5">
+      <label class="block text-sm font-medium text-slate-700">
+        Email
+        <input [(ngModel)]="email" name="email" type="email" autocomplete="username" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-3 outline-none focus:border-[#361858] focus:ring-2 focus:ring-[#361858]/15" />
+      </label>
+      <label class="block text-sm font-medium text-slate-700">
+        Password
+        <input [(ngModel)]="password" name="password" [type]="showPassword ? 'text' : 'password'" autocomplete="current-password" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-3 outline-none focus:border-[#361858] focus:ring-2 focus:ring-[#361858]/15" />
+      </label>
+      <button type="button" (click)="showPassword = !showPassword" class="text-xs font-medium text-[#5d3b84]">{{ showPassword ? 'Hide password' : 'Show password' }}</button>
+      @if (errorMessage()) {
+        <p role="alert" class="text-sm text-red-600">{{ errorMessage() }}</p>
+      }
+      <button type="submit" [disabled]="submitting()" class="w-full rounded-lg bg-[#361858] px-4 py-3 font-semibold text-white transition hover:bg-[#4a2278] disabled:opacity-60">
+        {{ submitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+  </section>
+</main>

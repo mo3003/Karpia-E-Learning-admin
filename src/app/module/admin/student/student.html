@@ -1,0 +1,315 @@
+<div class="min-h-full bg-[#f6f7fb] p-6">
+  @if (viewMode === 'list') {
+    <!-- Top Header -->
+    <div class="mb-5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white text-sm text-gray-600 shadow-xs">
+          ☰
+        </span>
+        <h1 class="text-[22px] font-bold text-[#1e1b3a]">Students</h1>
+      </div>
+
+      <button
+        type="button"
+        (click)="openCreateForm()"
+        class="cursor-pointer rounded-lg bg-[#361858] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#4a2278]"
+      >
+        New Students
+      </button>
+    </div>
+
+    <!-- Main Card -->
+    <div class="rounded-xl bg-white p-5 shadow-[0_4px_16px_rgba(15,23,42,0.04)]">
+      <div class="mb-4">
+        <select
+          [ngModel]="sortOption"
+          (ngModelChange)="onSortChange($event)"
+          aria-label="Sort students"
+          class="rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-[13px] text-gray-700 focus:border-[#361858] focus:outline-none"
+        >
+          <option value="name-asc">Sort A–Z</option>
+          <option value="name-desc">Sort Z–A</option>
+          <option value="status">Sort Status</option>
+        </select>
+      </div>
+
+      @if (isLoading) {
+        <p class="py-5 text-center text-sm text-gray-500">Loading students...</p>
+      } @else if (errorMessage) {
+        <p class="py-5 text-center text-sm text-red-600">{{ errorMessage }}</p>
+      } @else if (students.length === 0) {
+        <p class="py-5 text-center text-sm text-gray-500">No students found.</p>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-[#f4f3f9]">
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500">Name</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500">Email</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500">Phone</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500">Status</th>
+                <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (student of students; track student.id) {
+                <tr class="border-b border-slate-100 text-[13px] hover:bg-slate-50/60">
+                  <td class="px-4 py-3.5 align-middle">
+                    <div class="flex items-center gap-3">
+                      <img
+                        [src]="getAvatarUrl(student)"
+                        [alt]="student.name"
+                        (error)="onAvatarError($event)"
+                        class="h-9 w-9 rounded-full bg-gray-200 object-cover"
+                      />
+                      <div class="flex flex-col">
+                        <span class="font-semibold text-gray-800">{{ student.name }}</span>
+                        @if (student.company || student.position) {
+                          <span class="text-[11px] text-gray-400">
+                            {{ student.company || student.position }}
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  </td>
+
+                  <td class="px-4 py-3.5 align-middle text-gray-400">{{ student.email }}</td>
+                  <td class="px-4 py-3.5 align-middle text-gray-400">{{ student.phone || '—' }}</td>
+
+                  <td class="px-4 py-3.5 align-middle">
+                    @if (isApproved(student)) {
+                      <span class="inline-block rounded-md bg-[#8b8d98] px-4 py-1.5 text-xs font-semibold text-white">
+                        Approved
+                      </span>
+                    } @else {
+                      <button
+                        type="button"
+                        (click)="approveStudent(student)"
+                        class="cursor-pointer rounded-md bg-[#f48c28] px-4.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#df7b1b]"
+                      >
+                        Approve
+                      </button>
+                    }
+                  </td>
+
+                  <td class="whitespace-nowrap px-4 py-3.5 text-right align-middle">
+                    <button
+                      type="button"
+                      title="View"
+                      (click)="openStudentDetails(student)"
+                      class="cursor-pointer px-1.5 py-1 text-sm text-gray-400 transition hover:text-[#361858]"
+                    >
+                      👁
+                    </button>
+                    <button
+                      type="button"
+                      title="Edit"
+                      (click)="openEditForm(student)"
+                      class="cursor-pointer px-1.5 py-1 text-sm text-gray-400 transition hover:text-[#361858]"
+                    >
+                      ✎
+                    </button>
+                    <button
+                      type="button"
+                      title="Delete"
+                      (click)="deleteStudent(student)"
+                      class="cursor-pointer px-1.5 py-1 text-sm text-gray-400 transition hover:text-red-600"
+                    >
+                      🗑
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="mt-5 flex items-center justify-between">
+          <button
+            type="button"
+            [disabled]="currentPage === 0"
+            (click)="goToPage(currentPage - 1)"
+            class="cursor-pointer rounded-md border border-gray-200 bg-white px-3.5 py-1.5 text-xs text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            &lt; Prev
+          </button>
+
+          <div class="flex items-center gap-2">
+            @for (page of pageNumbers; track page) {
+              <button
+                type="button"
+                (click)="goToPage(page)"
+                [class]="
+                  page === currentPage
+                    ? 'h-7 w-7 cursor-pointer rounded-md bg-[#361858] text-xs font-semibold text-white'
+                    : 'h-7 w-7 cursor-pointer rounded-md bg-transparent text-xs text-gray-600 transition hover:bg-gray-100'
+                "
+              >
+                {{ page + 1 }}
+              </button>
+            }
+          </div>
+
+          <button
+            type="button"
+            [disabled]="currentPage >= totalPages - 1"
+            (click)="goToPage(currentPage + 1)"
+            class="cursor-pointer rounded-md border border-gray-200 bg-white px-3.5 py-1.5 text-xs text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            Next &gt;
+          </button>
+        </div>
+      }
+    </div>
+  } @else if (viewMode === 'form') {
+    <!-- Add / Edit Student Form View -->
+    <div class="mb-5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white text-sm text-gray-600 shadow-xs">
+          ☰
+        </span>
+        <h1 class="text-[22px] font-bold text-[#1e1b3a]">Students</h1>
+      </div>
+
+      <button
+        type="button"
+        (click)="cancelForm()"
+        class="cursor-pointer rounded-lg bg-[#ef2323] px-6 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#d61a1a]"
+      >
+        Cancel
+      </button>
+    </div>
+
+    <div class="mx-auto max-w-[780px] rounded-xl bg-white px-10 py-8 shadow-[0_4px_16px_rgba(15,23,42,0.04)]">
+      @if (formErrorMessage) {
+        <p class="py-3 text-center text-sm text-red-600">{{ formErrorMessage }}</p>
+      }
+
+      <form (ngSubmit)="saveStudent()">
+        <h2 class="mb-4 text-sm font-bold text-gray-800">Personal Information</h2>
+
+        <div class="mb-3.5 grid grid-cols-1 gap-x-7 gap-y-4 md:grid-cols-2">
+          <div class="flex flex-col gap-1.5">
+            <label for="studentName" class="text-xs font-medium text-gray-700">Name</label>
+            <input
+              id="studentName"
+              type="text"
+              name="name"
+              [(ngModel)]="formModel.name"
+              placeholder="Type Here"
+              required
+              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="studentGender" class="text-xs font-medium text-gray-700">Gender</label>
+            <select
+              id="studentGender"
+              name="gender"
+              [(ngModel)]="formModel.gender"
+              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none"
+            >
+              <option value="">Please Select</option>
+              <option value="FEMALE">Female</option>
+              <option value="MALE">Male</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-3.5 grid grid-cols-1 gap-x-7 gap-y-4 md:grid-cols-2">
+          <div class="flex flex-col gap-1.5">
+            <label for="studentEmail" class="text-xs font-medium text-gray-700">Email</label>
+            <input
+              id="studentEmail"
+              type="email"
+              name="email"
+              [(ngModel)]="formModel.email"
+              placeholder="Type Here"
+              required
+              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="studentPhone" class="text-xs font-medium text-gray-700">Phone</label>
+            <input
+              id="studentPhone"
+              type="text"
+              name="phone"
+              [(ngModel)]="formModel.phone"
+              placeholder="Type Here"
+              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <h2 class="mb-4 mt-6 text-sm font-bold text-gray-800">Work</h2>
+
+        <div class="mb-3.5 grid grid-cols-1 gap-x-7 gap-y-4 md:grid-cols-2">
+          <div class="flex flex-col gap-1.5">
+            <label for="studentPosition" class="text-xs font-medium text-gray-700">Position</label>
+            <input
+              id="studentPosition"
+              type="text"
+              name="position"
+              [(ngModel)]="formModel.position"
+              placeholder="Type Here"
+              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="studentCompany" class="text-xs font-medium text-gray-700">Company</label>
+            <input
+              id="studentCompany"
+              type="text"
+              name="company"
+              [(ngModel)]="formModel.company"
+              placeholder="Type Here"
+              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="isSaving"
+          class="mt-7 w-full cursor-pointer rounded-lg bg-[#361858] py-3 text-sm font-semibold text-white transition hover:bg-[#4a2278] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {{ isSaving ? 'Saving...' : 'Save' }}
+        </button>
+      </form>
+    </div>
+  } @else if (viewMode === 'view' && selectedStudent) {
+    <!-- Quick Detail View -->
+    <div class="mb-5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white text-sm text-gray-600 shadow-xs">
+          ☰
+        </span>
+        <h1 class="text-[22px] font-bold text-[#1e1b3a]">Student Details</h1>
+      </div>
+
+      <button
+        type="button"
+        (click)="cancelForm()"
+        class="cursor-pointer rounded-lg bg-[#361858] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#4a2278]"
+      >
+        Back to Students
+      </button>
+    </div>
+
+    <div class="mx-auto max-w-[780px] space-y-2.5 rounded-xl bg-white px-10 py-8 text-sm text-gray-700 shadow-[0_4px_16px_rgba(15,23,42,0.04)]">
+      <p><strong class="text-gray-900">Name:</strong> {{ selectedStudent.name }}</p>
+      <p><strong class="text-gray-900">Email:</strong> {{ selectedStudent.email }}</p>
+      <p><strong class="text-gray-900">Phone:</strong> {{ selectedStudent.phone || '—' }}</p>
+      <p><strong class="text-gray-900">Gender:</strong> {{ selectedStudent.gender || '—' }}</p>
+      <p><strong class="text-gray-900">Position:</strong> {{ selectedStudent.position || '—' }}</p>
+      <p><strong class="text-gray-900">Company:</strong> {{ selectedStudent.company || '—' }}</p>
+      <p><strong class="text-gray-900">Status:</strong> {{ selectedStudent.status }}</p>
+    </div>
+  }
+</div>

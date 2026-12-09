@@ -8,7 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { CourseService } from '../../../services/course.service'; 
+import { CourseService } from '../../../../services/course.service'; 
 
 @Component({
   selector: 'app-course-create',

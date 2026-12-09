@@ -1,0 +1,160 @@
+<div class="min-h-screen bg-[#F4F5F8] p-6">
+  <!-- Top Bar -->
+  <div class="mb-6 flex items-center justify-between">
+    <h1 class="text-lg font-semibold text-slate-800">Students</h1>
+
+    <a
+      routerLink="/students"
+      class="inline-flex items-center justify-center rounded-lg bg-[#E5252A] px-14 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-red-700 transition"
+    >
+      Cancel
+    </a>
+  </div>
+
+  <!-- Form Card -->
+  <form
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    class="rounded-2xl bg-white px-8 py-9 shadow-xs"
+  >
+    <div class="max-w-4xl space-y-8">
+      <!-- Personal Information -->
+      <section>
+        <h2 class="mb-5 text-sm font-semibold text-slate-800">
+          Personal Information
+        </h2>
+
+        <div class="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
+          <!-- Name -->
+          <div>
+            <label for="studentName" class="mb-2 block text-xs font-medium text-slate-700">
+              Name
+            </label>
+            <input
+              id="studentName"
+              type="text"
+              formControlName="name"
+              placeholder="Type Here"
+              class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
+            />
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+              <p class="mt-1 text-[11px] text-red-600">Name is required.</p>
+            }
+          </div>
+
+          <!-- Gender -->
+          <div>
+            <label for="studentGender" class="mb-2 block text-xs font-medium text-slate-700">
+              Gender
+            </label>
+            <select
+              id="studentGender"
+              formControlName="gender"
+              class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
+              [class.text-slate-400]="!form.controls.gender.value"
+            >
+              <option value="" disabled>Please Select</option>
+              @for (g of genders; track g) {
+                <option [value]="g" class="text-slate-800">{{ g }}</option>
+              }
+            </select>
+            @if (form.controls.gender.touched && form.controls.gender.invalid) {
+              <p class="mt-1 text-[11px] text-red-600">Please select a gender.</p>
+            }
+          </div>
+
+          <!-- Email (Left) -->
+          <div>
+            <label for="studentEmail" class="mb-2 block text-xs font-medium text-slate-700">
+              Email
+            </label>
+            <input
+              id="studentEmail"
+              type="email"
+              formControlName="email"
+              placeholder="Type Here"
+              class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
+            />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+              <p class="mt-1 text-[11px] text-red-600">Enter a valid email address.</p>
+            }
+          </div>
+
+          <!-- Secondary email -->
+          <div>
+            <label for="studentSecondaryEmail" class="mb-2 block text-xs font-medium text-slate-700">
+              Secondary email
+            </label>
+            <input
+              id="studentSecondaryEmail"
+              type="email"
+              formControlName="secondaryEmail"
+              placeholder="Type Here"
+              class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
+            />
+            @if (form.controls.secondaryEmail.touched && form.controls.secondaryEmail.invalid) {
+              <p class="mt-1 text-[11px] text-red-600">Enter a valid email address.</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- Work -->
+      <section>
+        <h2 class="mb-5 text-sm font-semibold text-slate-800">
+          Work
+        </h2>
+
+        <div class="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
+          <!-- Position -->
+          <div>
+            <label for="studentPosition" class="mb-2 block text-xs font-medium text-slate-700">
+              Position
+            </label>
+            <input
+              id="studentPosition"
+              type="text"
+              formControlName="position"
+              placeholder="Type Here"
+              class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
+            />
+            @if (form.controls.position.touched && form.controls.position.invalid) {
+              <p class="mt-1 text-[11px] text-red-600">Position is required.</p>
+            }
+          </div>
+
+          <!-- Company -->
+          <div>
+            <label for="studentCompany" class="mb-2 block text-xs font-medium text-slate-700">
+              Company
+            </label>
+            <input
+              id="studentCompany"
+              type="text"
+              formControlName="company"
+              placeholder="Type Here"
+              class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
+            />
+            @if (form.controls.company.touched && form.controls.company.invalid) {
+              <p class="mt-1 text-[11px] text-red-600">Company is required.</p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- Submit Button -->
+      <div class="pt-2">
+        @if (errorMessage()) {
+          <p role="alert" class="mb-3 text-center text-sm text-red-600">{{ errorMessage() }}</p>
+        }
+        <button
+          type="submit"
+          [disabled]="saving()"
+          class="w-full rounded-lg bg-[#3B2366] py-3.5 text-xs font-semibold text-white shadow-xs hover:bg-[#2E1A52] disabled:opacity-50 transition"
+        >
+          {{ saving() ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

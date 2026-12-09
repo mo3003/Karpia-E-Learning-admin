@@ -1,15 +1,8 @@
 import { Routes } from '@angular/router';
-import { Dashboard } from './admin/dashboard/dashboard/dashboard';
+import { COURSES_ROUTES } from './admin/courses/course.routes';
 
 export const routes: Routes = [
-      {
-    path: '',
-    redirectTo: 'admin/dashboard',
-    pathMatch: 'full',
-  },
-  {
-    path: 'admin/dashboard',
-    component: Dashboard,
-  },
-
+  { path: 'courses', children: COURSES_ROUTES },
+  { path: '', pathMatch: 'full', redirectTo: 'courses' },
+  { path: '**', redirectTo: 'courses' },
 ];

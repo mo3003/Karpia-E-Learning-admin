@@ -8,6 +8,7 @@ import { AuthService } from '../../../services/auth.service';
   standalone: true,
   imports: [FormsModule],
   templateUrl: './login.html',
+  styleUrl: './login.css',
 })
 export class Login {
   private readonly auth = inject(AuthService);
@@ -16,6 +17,7 @@ export class Login {
 
   email = '';
   password = '';
+  rememberMe = false;
   showPassword = false;
   submitting = signal(false);
   errorMessage = signal('');
@@ -23,7 +25,7 @@ export class Login {
   onLogin(): void {
     this.submitting.set(true);
     this.errorMessage.set('');
-    this.auth.login(this.email.trim(), this.password).subscribe({
+    this.auth.login(this.email.trim(), this.password, this.rememberMe).subscribe({
       next: (response) => {
         if (response.user?.role?.toUpperCase().replace(/^ROLE_/, '') !== 'ADMIN') {
           this.auth.logout();

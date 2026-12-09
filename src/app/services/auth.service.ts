@@ -21,37 +21,46 @@ export class AuthService {
   private readonly storageKey = 'karpia.auth';
 
   get currentUser(): AuthUser | null {
-    const saved = localStorage.getItem(this.storageKey);
-    if (!saved) return null;
-    try {
-      return (JSON.parse(saved) as LoginResponse).user;
-    } catch {
-      localStorage.removeItem(this.storageKey);
-      return null;
-    }
+    return this.readSavedAuth()?.user ?? null;
   }
 
   get token(): string | null {
-    const saved = localStorage.getItem(this.storageKey);
-    if (!saved) return null;
-    try {
-      return (JSON.parse(saved) as LoginResponse).token;
-    } catch {
-      localStorage.removeItem(this.storageKey);
-      return null;
-    }
+    return this.readSavedAuth()?.token ?? null;
   }
 
-  login(email: string, password: string): Observable<LoginResponse> {
+  login(email: string, password: string, rememberMe = false): Observable<LoginResponse> {
     return this.http
       .post<LoginResponse>(`${environment.apiUrl.replace(/\/+$/, '')}/auth/login`, {
         email,
         password,
       })
-      .pipe(tap((response) => localStorage.setItem(this.storageKey, JSON.stringify(response))));
+      .pipe(
+        tap((response) => {
+          localStorage.removeItem(this.storageKey);
+          sessionStorage.removeItem(this.storageKey);
+          const storage = rememberMe ? localStorage : sessionStorage;
+          storage.setItem(this.storageKey, JSON.stringify(response));
+        })
+      );
   }
 
   logout(): void {
     localStorage.removeItem(this.storageKey);
+    sessionStorage.removeItem(this.storageKey);
+  }
+
+  private readSavedAuth(): LoginResponse | null {
+    const storage = localStorage.getItem(this.storageKey)
+      ? localStorage
+      : sessionStorage;
+    const saved = storage.getItem(this.storageKey);
+    if (!saved) return null;
+
+    try {
+      return JSON.parse(saved) as LoginResponse;
+    } catch {
+      storage.removeItem(this.storageKey);
+      return null;
+    }
   }
 }

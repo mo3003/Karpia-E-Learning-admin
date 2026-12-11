@@ -84,6 +84,20 @@ export class Students implements OnInit {
     this.loadStudents();
   }
 
+  get sortedStudents(): Student[] {
+    const collator = new Intl.Collator(undefined, { sensitivity: 'base' });
+
+    return [...this.students].sort((a, b) => {
+      const comparison =
+        this.sortOption === 'status'
+          ? collator.compare(String(a.status), String(b.status)) ||
+            collator.compare(a.name, b.name)
+          : collator.compare(a.name, b.name);
+
+      return this.sortOption === 'name-desc' ? -comparison : comparison;
+    });
+  }
+
   goToPage(page: number): void {
     if (page < 0 || page >= this.totalPages || page === this.currentPage) {
       return;
@@ -195,12 +209,8 @@ export class Students implements OnInit {
     this.isLoading = true;
     this.errorMessage = '';
 
-    const sortField = this.sortOption === 'status' ? 'status' : 'name';
-    const sortDir: 'asc' | 'desc' =
-      this.sortOption === 'name-desc' ? 'desc' : 'asc';
-
     this.studentService
-      .getStudents(this.currentPage, this.pageSize, sortField, sortDir)
+      .getStudents(this.currentPage, this.pageSize)
       .pipe(
         timeout({ first: 10000 }),
         finalize(() => {

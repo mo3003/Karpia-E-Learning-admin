@@ -37,6 +37,13 @@ interface StudentApiPage {
   size?: number;
 }
 
+interface StudentUpdateRequest {
+  firstName?: string;
+  lastName?: string;
+  phoneNumber?: string | null;
+  gender?: string | null;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -46,14 +53,11 @@ export class StudentService {
 
   getStudents(
     page = 0,
-    size = 10,
-    sortField = 'name',
-    sortDir: 'asc' | 'desc' = 'asc'
+    size = 10
   ): Observable<StudentPageResponse> {
     const params = new HttpParams()
       .set('page', page)
-      .set('size', size)
-      .set('sort', `${sortField},${sortDir}`);
+      .set('size', size);
 
     return this.http
       .get<StudentApiResponse<StudentApiPage | StudentApiItem[]> | StudentApiPage | StudentApiItem[]>(
@@ -77,8 +81,11 @@ export class StudentService {
 
   updateStudent(id: number, payload: Partial<StudentPayload>): Observable<Student> {
     return this.http
-      .put<StudentApiResponse<Student> | Student>(this.v1Url(`students/${id}`), payload)
-      .pipe(map((res) => this.unwrapItem(res)));
+      .put<StudentApiResponse<StudentApiItem>>(
+        this.v1Url(`students/update/${id}`),
+        this.toUpdateRequest(payload)
+      )
+      .pipe(map((res) => this.normalizeStudent(res.data, id)));
   }
 
   approveStudent(id: number): Observable<Student> {
@@ -155,6 +162,20 @@ export class StudentService {
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
     };
+  }
+
+  private toUpdateRequest(payload: Partial<StudentPayload>): StudentUpdateRequest {
+    const request: StudentUpdateRequest = {};
+
+    if (payload.name !== undefined) {
+      const [firstName = '', ...lastName] = payload.name.trim().split(/\s+/).filter(Boolean);
+      request.firstName = firstName;
+      request.lastName = lastName.join(' ');
+    }
+    if (payload.phone !== undefined) request.phoneNumber = payload.phone || null;
+    if (payload.gender !== undefined) request.gender = payload.gender || null;
+
+    return request;
   }
 
   private unwrapItem(res: StudentApiResponse<Student> | Student): Student {

@@ -45,7 +45,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (student of students; track student.id) {
+              @for (student of sortedStudents; track student.id) {
                 <tr class="border-b border-slate-100 text-[13px] hover:bg-slate-50/60">
                   <td class="px-4 py-3.5 align-middle">
                     <div class="flex items-center gap-3">
@@ -180,6 +180,11 @@
       @if (formErrorMessage) {
         <p class="py-3 text-center text-sm text-red-600">{{ formErrorMessage }}</p>
       }
+      @if (editingStudentId !== null) {
+        <p class="mb-3 text-sm text-gray-500">
+          The backend allows editing a student's name, gender, and phone number.
+        </p>
+      }
 
       <form (ngSubmit)="saveStudent()">
         <h2 class="mb-4 text-sm font-bold text-gray-800">Personal Information</h2>
@@ -222,9 +227,10 @@
               type="email"
               name="email"
               [(ngModel)]="formModel.email"
+              [disabled]="editingStudentId !== null"
               placeholder="Type Here"
               required
-              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none"
+              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
             />
           </div>
 
@@ -251,8 +257,9 @@
               type="text"
               name="position"
               [(ngModel)]="formModel.position"
+              [disabled]="editingStudentId !== null"
               placeholder="Type Here"
-              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none"
+              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
             />
           </div>
 
@@ -263,8 +270,9 @@
               type="text"
               name="company"
               [(ngModel)]="formModel.company"
+              [disabled]="editingStudentId !== null"
               placeholder="Type Here"
-              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none"
+              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
             />
           </div>
         </div>

@@ -20,9 +20,9 @@ describe('CourseService', () => {
 
   afterEach(() => httpTestingController.verify());
 
-  it('updates a course at the supported endpoint with its editable fields', () => {
+  it('updates a course with its course details', () => {
     const course = {
-      categoryId: 3,
+      categoryId: 10,
       title: 'Updated course',
       description: 'Updated description',
       thumbnailUrl: 'https://example.com/course.png',

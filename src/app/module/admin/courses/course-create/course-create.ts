@@ -8,10 +8,19 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { CourseService } from '../../../../services/course.service'; 
 import { CategoryService } from '../../../../services/category.service';
 import { Category } from '../../../../models/category.model';
 import { Course } from '../../../../models/course.model';
+import { forkJoin, of, switchMap, throwError } from 'rxjs';
+
+interface ChapterFormValue {
+  id: number | null;
+  chapterOrder: number | null;
+  title: string;
+  contentUrl: string;
+}
 
 @Component({
   selector: 'app-course-create',
@@ -25,8 +34,10 @@ export class CourseCreate implements OnInit {
   private categoryService = inject(CategoryService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private sanitizer = inject(DomSanitizer);
 
   isEditMode = false;
+  isViewMode = false;
   isSaving = signal(false);
   isLoadingCourse = signal(false);
   submitError = signal('');
@@ -52,16 +63,14 @@ export class CourseCreate implements OnInit {
     },
   ];
 
-  coverPreview = signal<string | null>(null);
-
   form = this.fb.group({
     title: ['', [Validators.required, Validators.minLength(3)]],
-    description: ['', [Validators.required]],
-    language: ['', [Validators.required]],
-    skillLevel: ['', [Validators.required]],
-    price: [null as number | null, [Validators.required, Validators.min(0)]],
-    categoryId: [null as number | null, [Validators.required]],
-    chapters: this.fb.array([this.createChapterGroup(), this.createChapterGroup()]),
+    description: ['', Validators.required],
+    thumbnailUrl: ['', [Validators.required, Validators.pattern(/^https?:\/\/.+/i)]],
+    language: ['', Validators.required],
+    skillLevel: ['', Validators.required],
+    categoryId: [null as number | null, Validators.required],
+    chapters: this.fb.array([]),
   });
 
   ngOnInit(): void {
@@ -78,23 +87,22 @@ export class CourseCreate implements OnInit {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (!Number.isInteger(id) || id <= 0) return;
 
-    this.isEditMode = true;
+    this.isViewMode = this.route.snapshot.routeConfig?.path === 'view/:id';
+    this.isEditMode = !this.isViewMode;
     this.courseId = id;
     this.isLoadingCourse.set(true);
-    const cachedCourse = this.courseService.getById(id);
-    if (cachedCourse) {
-      this.populateForm(cachedCourse);
-      this.isLoadingCourse.set(false);
-      return;
-    }
-
-    this.courseService.getCourse(id).subscribe({
-      next: (course) => {
+    forkJoin({
+      course: this.courseService.getCourse(id),
+      chapters: this.courseService.getChaptersByCourseId(id),
+    }).subscribe({
+      next: ({ course, chapters }) => {
+        course.chapters = chapters ?? [];
         this.populateForm(course);
+        if (this.isViewMode) this.form.disable();
         this.isLoadingCourse.set(false);
       },
       error: () => {
-        this.submitError.set('Unable to load this course. Please try again.');
+        this.submitError.set('Unable to load this course and its chapters. Please try again.');
         this.isLoadingCourse.set(false);
       },
     });
@@ -104,14 +112,12 @@ export class CourseCreate implements OnInit {
     return this.form.get('chapters') as FormArray<FormGroup>;
   }
 
-  private createChapterGroup(
-    uploadProgress: number | null = null,
-    fileName = ''
-  ): FormGroup {
+  private createChapterGroup(contentUrl = ''): FormGroup {
     return this.fb.group({
+      id: [null as number | null],
+      chapterOrder: [null as number | null],
       title: ['', Validators.required],
-      fileName: [fileName],
-      uploadProgress: [uploadProgress],
+      contentUrl: [contentUrl, [Validators.required, Validators.pattern(/^https?:\/\/.+/i)]],
     });
   }
 
@@ -120,17 +126,20 @@ export class CourseCreate implements OnInit {
     this.form.patchValue({
       title: course.title,
       description: course.description ?? '',
+      thumbnailUrl: course.thumbnail ?? '',
       language: course.language ?? '',
       skillLevel: course.skillLevel ?? '',
-      price: course.price ?? null,
       categoryId: this.getCategoryId(course),
     });
-    this.coverPreview.set(course.thumbnail || null);
     this.chapters.clear();
-    const courseChapters = course.chapters?.length ? course.chapters : [{ id: 1, title: '' }];
+    const courseChapters = course.chapters ?? [];
     for (const chapter of courseChapters) {
-      const group = this.createChapterGroup(null, chapter.videoFileName ?? '');
-      group.patchValue({ title: chapter.title });
+      const group = this.createChapterGroup(chapter.contentUrl ?? '');
+      group.patchValue({
+        id: chapter.id,
+        chapterOrder: chapter.chapterOrder ?? null,
+        title: chapter.title,
+      });
       this.chapters.push(group);
     }
   }
@@ -140,7 +149,7 @@ export class CourseCreate implements OnInit {
   }
 
   addChapter(): void {
-    this.chapters.push(this.createChapterGroup(null, ''));
+    this.chapters.push(this.createChapterGroup());
   }
 
   removeChapter(index: number): void {
@@ -149,40 +158,41 @@ export class CourseCreate implements OnInit {
     }
   }
 
-  onCoverSelected(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file) return;
+  youtubeEmbedUrl(contentUrl: string | null | undefined): SafeResourceUrl | null {
+    if (!contentUrl) return null;
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        this.coverPreview.set(reader.result);
+    try {
+      const url = new URL(contentUrl);
+      const host = url.hostname.toLowerCase();
+      let videoId: string | null = null;
+
+      if (host === 'youtu.be') {
+        videoId = url.pathname.split('/').filter(Boolean)[0] ?? null;
+      } else if (
+        host === 'youtube.com' ||
+        host.endsWith('.youtube.com') ||
+        host === 'youtube-nocookie.com' ||
+        host.endsWith('.youtube-nocookie.com')
+      ) {
+        videoId = url.searchParams.get('v');
+        if (!videoId) {
+          videoId = url.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/)?.[1] ?? null;
+        }
       }
-    };
-    reader.readAsDataURL(file);
-  }
 
-  onChapterVideoSelected(index: number, event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file) return;
-
-    const chapter = this.chapters.at(index);
-    chapter.patchValue({ fileName: file.name, uploadProgress: 15 });
-
-    // Simulated upload progress
-    const timer = setInterval(() => {
-      const current = chapter.get('uploadProgress')?.value ?? 0;
-      if (current >= 100) {
-        clearInterval(timer);
-      } else {
-        chapter.patchValue({ uploadProgress: Math.min(100, current + 20) });
-      }
-    }, 300);
+      if (!videoId || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) return null;
+      return this.sanitizer.bypassSecurityTrustResourceUrl(
+        `https://www.youtube.com/embed/${videoId}?playsinline=1&autoplay=0`
+      );
+    } catch {
+      return null;
+    }
   }
 
   onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.submitError.set('Complete all required course fields and any chapter fields you added.');
       return;
     }
 
@@ -191,19 +201,32 @@ export class CourseCreate implements OnInit {
       categoryId: Number(raw.categoryId),
       title: raw.title ?? '',
       description: raw.description ?? '',
+      thumbnailUrl: raw.thumbnailUrl ?? '',
       language: raw.language ?? '',
       skillLevel: raw.skillLevel ?? '',
-      thumbnailUrl:
-        this.coverPreview() ??
-        this.existingCourse?.thumbnail ??
-        'https://placehold.co/80x64/3B2366/ffffff?text=Course',
     };
 
     this.isSaving.set(true);
     this.submitError.set('');
+    const chapters = (raw.chapters as ChapterFormValue[]).map((chapter) => ({
+      id: chapter.id,
+      title: chapter.title,
+      contentUrl: chapter.contentUrl,
+    }));
     const request = this.isEditMode && this.courseId !== null
-      ? this.courseService.updateCourse(this.courseId, coursePayload)
-      : this.courseService.createCourse(coursePayload);
+      ? this.courseService.updateCourse(this.courseId, coursePayload).pipe(
+          switchMap(() => this.courseService.saveChapters(this.courseId!, chapters))
+        )
+      : this.courseService.createCourse(coursePayload).pipe(
+          switchMap((response) => {
+            if (chapters.length === 0) return of([]);
+            const courseId = this.getCreatedCourseId(response);
+            if (courseId === null) {
+              return throwError(() => new Error('Course creation response did not include an ID.'));
+            }
+            return this.courseService.saveChapters(courseId, chapters);
+          })
+        );
     request.subscribe({
       next: () => void this.router.navigate(['/courses']),
       error: () => {
@@ -211,5 +234,16 @@ export class CourseCreate implements OnInit {
         this.isSaving.set(false);
       },
     });
+  }
+
+  private getCreatedCourseId(response: unknown): number | null {
+    if (!response || typeof response !== 'object') return null;
+
+    const envelope = response as { id?: unknown; courseId?: unknown; data?: unknown };
+    const value = envelope.data && typeof envelope.data === 'object'
+      ? envelope.data as { id?: unknown; courseId?: unknown }
+      : envelope;
+    const id = Number(value.id ?? value.courseId);
+    return Number.isInteger(id) && id > 0 ? id : null;
   }
 }

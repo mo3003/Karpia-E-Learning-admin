@@ -94,14 +94,14 @@
                       {{ course.title }}
                     </span>
                   </div>
-                  <span class="course-mobile-meta">{{ course.category }} · {{ course.unitsCount }} videos</span>
+                  <span class="course-mobile-meta">{{ categoryName(course) }} · {{ videoCount(course) }} videos</span>
                 </td>
-                <td class="course-category-column px-4 py-4 text-slate-600">{{ course.category }}</td>
-                <td class="course-units-column px-4 py-4 text-slate-600">{{ course.unitsCount }} Videos</td>
-                <td class="course-date-column px-4 py-4 text-slate-600">{{ course.publishDate }}</td>
+                <td class="course-category-column px-4 py-4 text-slate-600">{{ categoryName(course) }}</td>
+                <td class="course-units-column px-4 py-4 text-slate-600">{{ videoCount(course) }} Videos</td>
+                <td class="course-date-column px-4 py-4 text-slate-600">{{ course.publishDate | date}}</td>
                 <td class="course-action-column px-4 py-4">
                   <div class="flex items-center justify-end gap-3 text-slate-500">
-                    <button type="button" (click)="editCourse(course)" class="icon-action hover:text-[#3B2366]" title="View" aria-label="View course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+                    <button type="button" (click)="viewCourse(course)" class="icon-action hover:text-[#3B2366]" title="View" aria-label="View course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
                     <button type="button" (click)="editCourse(course)" class="icon-action hover:text-[#3B2366]" title="Edit" aria-label="Edit course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L19.8 7.7a2.1 2.1 0 0 0-3-3L4 16.5Z"/><path d="m14.8 6.7 3 3"/></svg></button>
                     <button type="button" (click)="deleteCourse(course)" class="icon-action hover:text-red-600" title="Delete" aria-label="Delete course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>
                   </div>
@@ -121,13 +121,13 @@
             <div>
               <img [src]="course.thumbnail" [alt]="course.title" class="mb-3 h-36 w-full rounded-lg bg-slate-100 object-cover" />
               <span class="rounded-full bg-[#F3F0FA] px-2.5 py-1 text-xs font-medium text-[#3B2366]">
-                {{ course.category }}
+                {{ categoryName(course) }}
               </span>
               <h3 class="mt-2 font-semibold text-slate-800">{{ course.title }}</h3>
-              <p class="mt-1 text-xs text-slate-500">{{ course.unitsCount }} Videos · {{ course.publishDate }}</p>
+              <p class="mt-1 text-xs text-slate-500">{{ videoCount(course) }} Videos · {{ course.publishDate }}</p>
             </div>
             <div class="mt-4 flex justify-end gap-3 border-t border-slate-100 pt-3 text-sm text-slate-500">
-              <button type="button" (click)="editCourse(course)" class="icon-action hover:text-[#3B2366]" title="View" aria-label="View course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+              <button type="button" (click)="viewCourse(course)" class="icon-action hover:text-[#3B2366]" title="View" aria-label="View course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
               <button type="button" (click)="editCourse(course)" class="icon-action hover:text-[#3B2366]" title="Edit" aria-label="Edit course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L19.8 7.7a2.1 2.1 0 0 0-3-3L4 16.5Z"/><path d="m14.8 6.7 3 3"/></svg></button>
               <button type="button" (click)="deleteCourse(course)" class="icon-action hover:text-red-600" title="Delete" aria-label="Delete course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>
             </div>

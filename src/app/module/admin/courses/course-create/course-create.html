@@ -28,7 +28,7 @@
         <!-- Section 1: Upload New Course -->
         <div>
           <h2 class="mb-5 text-sm font-semibold text-slate-800">
-            {{ isEditMode ? 'Edit Course' : 'Upload New Course' }}
+            {{ isViewMode ? 'Course Details' : isEditMode ? 'Edit Course' : 'Upload New Course' }}
           </h2>
 
           <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -57,48 +57,30 @@
                   class="w-full resize-none rounded-lg bg-[#F5F5F7] p-3.5 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
                 ></textarea>
               </div>
+
             </div>
 
-            <!-- Right column: Cover Image Dropzone + Language & Skill Level -->
+            <!-- Right column: Thumbnail URL + Language & Skill Level -->
             <div class="flex flex-col justify-between space-y-4">
-              <label
-                class="relative flex min-h-[126px] cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#C7B8EA] bg-[#FAF8FF] px-4 py-5 transition hover:border-[#3B2366]"
-              >
-                @if (coverPreview()) {
-                  <img
-                    [src]="coverPreview()"
-                    alt="Cover preview"
-                    class="absolute inset-0 h-full w-full object-cover"
-                  />
-                  <span class="relative z-10 rounded-md bg-black/60 px-3 py-1 text-[11px] font-medium text-white">
-                    Change Cover Image
-                  </span>
-                } @else {
-                  <div class="flex items-center gap-3.5">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#8B6CC7] shadow-2xs">
-                      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="4" width="18" height="16" rx="2" />
-                        <circle cx="8.5" cy="9" r="1.5" />
-                        <path d="m21 15-5-5L5 20" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p class="text-xs font-medium text-[#8B6CC7]">
-                        Upload Cover Image (19:6)
-                      </p>
-                      <p class="mt-0.5 text-[11px] text-slate-400">
-                        Drop your file here or browse
-                      </p>
-                    </div>
-                  </div>
-                }
+              <div>
+                <label for="thumbnailUrl" class="mb-1.5 block text-[11px] font-medium text-slate-600">
+                  Thumbnail URL
+                </label>
                 <input
-                  type="file"
-                  accept="image/*"
-                  (change)="onCoverSelected($event)"
-                  class="hidden"
+                  id="thumbnailUrl"
+                  type="url"
+                  formControlName="thumbnailUrl"
+                  placeholder="https://example.com/course-thumbnail.png"
+                  class="w-full rounded-lg bg-[#F5F5F7] px-3.5 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
                 />
-              </label>
+                @if (form.controls.thumbnailUrl.value) {
+                  <img
+                    [src]="form.controls.thumbnailUrl.value"
+                    alt="Course thumbnail preview"
+                    class="mt-2 h-24 w-full rounded-lg bg-slate-100 object-cover"
+                  />
+                }
+              </div>
 
               <div class="grid grid-cols-2 gap-4">
                 <div>
@@ -141,6 +123,9 @@
             Course Content
           </h2>
 
+          @if (isLoadingCourse()) {
+            <p class="text-sm text-slate-500">Loading course chapters…</p>
+          } @else {
           <div formArrayName="chapters" class="space-y-3.5">
             @for (chapter of chapters.controls; track $index; let i = $index) {
               <div
@@ -162,47 +147,35 @@
                   class="min-w-[180px] flex-1 rounded-lg bg-[#F5F5F7] px-3.5 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
                 />
 
-                <!-- Right side: Progress bar OR Upload Course button -->
-                <div class="w-full sm:w-48">
-                  @if (chapter.get('uploadProgress')?.value !== null && chapter.get('uploadProgress')?.value < 100) {
-                    <div>
-                      <div class="mb-1.5 flex items-center justify-between text-[11px]">
-                        <span class="text-slate-400">Uploading...</span>
-                        <span class="font-semibold text-[#F97316]">
-                          {{ chapter.get('uploadProgress')?.value }}%
-                        </span>
-                      </div>
-                      <div class="h-2 w-full overflow-hidden rounded-full bg-[#FDE8D7]">
-                        <div
-                          class="h-full rounded-full bg-[#F97316] transition-all duration-300"
-                          [style.width.%]="chapter.get('uploadProgress')?.value"
-                        ></div>
-                      </div>
-                    </div>
-                  } @else {
-                    <label
-                      class="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#F97316] px-4 py-2 text-xs font-medium text-white hover:bg-orange-600 transition"
-                    >
-                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="6" width="13" height="12" rx="2" />
-                        <path d="m16 10 5-3v10l-5-3" />
-                      </svg>
-                      <span>
-                        {{ chapter.get('uploadProgress')?.value === 100 ? 'Uploaded ✓' : 'Upload Course' }}
-                      </span>
-                      <input
-                        type="file"
-                        accept="video/*"
-                        (change)="onChapterVideoSelected(i, $event)"
-                        class="hidden"
-                      />
-                    </label>
-                  }
-                </div>
+                <input
+                  type="url"
+                  formControlName="contentUrl"
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  aria-label="Chapter YouTube URL"
+                  class="w-full rounded-lg bg-[#F5F5F7] px-3.5 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20 sm:w-64"
+                />
+
+                @if (youtubeEmbedUrl(chapter.get('contentUrl')?.value); as videoUrl) {
+                  <iframe
+                    [src]="videoUrl"
+                    [title]="'Chapter ' + (i + 1) + ' YouTube preview'"
+                    class="h-28 w-full rounded-lg bg-slate-100 sm:w-48"
+                    loading="lazy"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
+                  ></iframe>
+                }
               </div>
+            }
+            @if (chapters.length === 0) {
+              <p class="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-500">
+                {{ isEditMode || isViewMode ? 'No chapters are attached to this course.' : 'Add a chapter if you want to include course content.' }}
+              </p>
             }
           </div>
 
+          @if (!isViewMode) {
           <button
             type="button"
             (click)="addChapter()"
@@ -211,36 +184,17 @@
             <span>+</span>
             <span>Add Chapter</span>
           </button>
+          }
+          }
         </div>
 
         <!-- Section 3: Other Information -->
         <div>
-          <h2 class="mb-4 text-sm font-semibold text-slate-800">
-            Other Information
-          </h2>
+          <h2 class="mb-4 text-sm font-semibold text-slate-800">Course Settings</h2>
 
           <div class="grid grid-cols-1 items-end gap-4 sm:grid-cols-12">
-            <!-- Price with $ prefix -->
-            <div class="sm:col-span-4">
-              <label class="mb-1.5 block text-[11px] font-medium text-slate-600">
-                Price
-              </label>
-              <div class="flex overflow-hidden rounded-lg bg-[#F5F5F7] focus-within:ring-2 focus-within:ring-[#3B2366]/20">
-                <span class="flex items-center justify-center border-r border-slate-200/80 px-3.5 text-xs font-medium text-slate-400">
-                  $
-                </span>
-                <input
-                  type="number"
-                  min="0"
-                  formControlName="price"
-                  placeholder="00000"
-                  class="w-full bg-transparent px-3 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
-                />
-              </div>
-            </div>
-
             <!-- Category -->
-            <div class="sm:col-span-5">
+            <div class="sm:col-span-8">
               <label class="mb-1.5 block text-[11px] font-medium text-slate-600">
                 Category
               </label>
@@ -256,14 +210,16 @@
             </div>
 
             <!-- Submit Button -->
-            <div class="sm:col-span-3">
+            <div class="sm:col-span-4">
+              @if (!isViewMode) {
               <button
                 type="submit"
-                [disabled]="isSaving() || isLoadingCourse()"
-                class="w-full rounded-lg bg-[#3B2366] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#2E1A52] transition"
+                [disabled]="isSaving() || (isEditMode && isLoadingCourse())"
+                class="w-full rounded-lg bg-[#3B2366] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2E1A52] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {{ isSaving() ? 'Saving…' : isEditMode ? 'Edit Course' : 'Upload Course' }}
               </button>
+              }
             </div>
           </div>
         </div>

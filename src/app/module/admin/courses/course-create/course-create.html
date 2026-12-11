@@ -2,13 +2,9 @@
 <div class="min-h-screen bg-[#F4F5F8] p-6">
   <!-- Top Header matching KARPIA shell -->
   <div class="mb-6 flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <h1 class="text-lg font-semibold text-slate-800">Courses</h1>
-    </div>
-
     <a
       routerLink="/courses"
-      class="inline-flex items-center justify-center rounded-lg bg-[#E5252A] px-10 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-red-700 transition"
+      class="ml-auto inline-flex items-center justify-center rounded-lg bg-[#E5252A] px-10 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-red-700 transition"
     >
       Cancel
     </a>
@@ -20,13 +16,19 @@
     (ngSubmit)="onSubmit()"
     class="rounded-2xl bg-white p-8 shadow-xs"
   >
+    @if (isLoadingCourse()) {
+      <p class="mb-5 text-sm text-slate-500">Loading course details…</p>
+    }
+    @if (submitError()) {
+      <p class="mb-5 text-sm text-red-600" role="alert">{{ submitError() }}</p>
+    }
     <div class="grid grid-cols-1 gap-8 xl:grid-cols-12">
       <!-- Left Main Form (8 cols) -->
       <div class="space-y-8 xl:col-span-8">
         <!-- Section 1: Upload New Course -->
         <div>
           <h2 class="mb-5 text-sm font-semibold text-slate-800">
-            Upload New Course
+            {{ isEditMode ? 'Edit Course' : 'Upload New Course' }}
           </h2>
 
           <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -74,7 +76,11 @@
                 } @else {
                   <div class="flex items-center gap-3.5">
                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#8B6CC7] shadow-2xs">
-                      🖼️
+                      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                        <circle cx="8.5" cy="9" r="1.5" />
+                        <path d="m21 15-5-5L5 20" />
+                      </svg>
                     </div>
                     <div>
                       <p class="text-xs font-medium text-[#8B6CC7]">
@@ -177,7 +183,10 @@
                     <label
                       class="flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#F97316] px-4 py-2 text-xs font-medium text-white hover:bg-orange-600 transition"
                     >
-                      <span>🎥</span>
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="6" width="13" height="12" rx="2" />
+                        <path d="m16 10 5-3v10l-5-3" />
+                      </svg>
                       <span>
                         {{ chapter.get('uploadProgress')?.value === 100 ? 'Uploaded ✓' : 'Upload Course' }}
                       </span>
@@ -236,12 +245,12 @@
                 Category
               </label>
               <select
-                formControlName="category"
+                formControlName="categoryId"
                 class="w-full rounded-lg bg-[#F5F5F7] px-3.5 py-2.5 text-xs text-slate-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
               >
-                <option value="" disabled>Please Select</option>
-                @for (cat of categories; track cat) {
-                  <option [value]="cat">{{ cat }}</option>
+                <option [ngValue]="null" disabled>Please Select</option>
+                @for (cat of categories; track cat.id) {
+                  <option [ngValue]="cat.id">{{ cat.name }}</option>
                 }
               </select>
             </div>
@@ -250,9 +259,10 @@
             <div class="sm:col-span-3">
               <button
                 type="submit"
+                [disabled]="isSaving() || isLoadingCourse()"
                 class="w-full rounded-lg bg-[#3B2366] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#2E1A52] transition"
               >
-                Submit
+                {{ isSaving() ? 'Saving…' : isEditMode ? 'Edit Course' : 'Upload Course' }}
               </button>
             </div>
           </div>

@@ -7,6 +7,7 @@ export interface CourseChapter {
 
 export interface Course {
   id: number;
+  categoryId?: number;
   title: string;
   description?: string;
   language?: string;

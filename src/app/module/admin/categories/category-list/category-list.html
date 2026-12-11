@@ -1,1 +1,60 @@
-<p>category-list works!</p>
+<section class="category-page">
+  <div class="category-layout">
+    <form class="category-form" [formGroup]="form" (ngSubmit)="saveCategory()">
+      <h1>{{ editingCategoryId === null ? 'Create Category' : 'Edit Category' }}</h1>
+
+      <label for="category-name">Category name</label>
+      <input id="category-name" type="text" formControlName="name" placeholder="Enter category name" />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <small class="field-error">Enter at least 2 characters.</small>
+      }
+
+      <label for="category-description">Description</label>
+      <textarea id="category-description" formControlName="description" rows="4" placeholder="Optional description"></textarea>
+
+      @if (errorMessage()) {
+        <p class="category-error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <div class="category-form-actions">
+        @if (editingCategoryId !== null) {
+          <button class="secondary-button" type="button" (click)="cancelEdit()">Cancel</button>
+        }
+        <button class="primary-button" type="submit" [disabled]="isSaving()">
+          {{ isSaving() ? 'Saving…' : editingCategoryId === null ? 'Create Category' : 'Save Changes' }}
+        </button>
+      </div>
+    </form>
+
+    <section class="category-list-card">
+      <h2>Categories</h2>
+      @if (isLoading()) {
+        <p class="empty-state">Loading categories…</p>
+      } @else if (categories.length === 0) {
+        <p class="empty-state">No categories yet.</p>
+      } @else {
+        <div class="category-table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Description</th><th>Actions</th></tr></thead>
+            <tbody>
+              @for (category of categories; track category.id) {
+                <tr>
+                  <td>{{ category.name }}</td>
+                  <td>{{ category.description || '—' }}</td>
+                  <td class="category-actions">
+                    <button type="button" (click)="editCategory(category)" aria-label="Edit category" title="Edit">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L19.8 7.7a2.1 2.1 0 0 0-3-3L4 16.5Z"/><path d="m14.8 6.7 3 3"/></svg>
+                    </button>
+                    <button type="button" class="delete-action" (click)="deleteCategory(category)" aria-label="Delete category" title="Delete">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</section>

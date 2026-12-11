@@ -1,0 +1,27 @@
+:host { display: block; min-width: 0; }
+.category-layout { display: grid; grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.6fr); gap: 20px; }
+.category-form, .category-list-card { min-width: 0; border-radius: 14px; background: #fff; padding: 22px; box-shadow: 0 2px 12px rgb(15 23 42 / 4%); }
+.category-form h1, .category-list-card h2 { margin: 0 0 18px; color: #29243c; font-size: 18px; font-weight: 700; }
+.category-form label { display: block; margin: 14px 0 6px; color: #5b5870; font-size: 12px; font-weight: 600; }
+.category-form input, .category-form textarea { width: 100%; border: 1px solid #e7e6ed; border-radius: 8px; background: #f8f8fa; padding: 10px 12px; color: #29243c; font-size: 13px; outline: none; }
+.category-form input:focus, .category-form textarea:focus { border-color: #49358b; background: #fff; }
+.category-form textarea { resize: vertical; }
+.category-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.primary-button, .secondary-button { min-height: 38px; border-radius: 8px; padding: 0 14px; font-size: 12px; font-weight: 600; }
+.primary-button { background: #49358b; color: #fff; }
+.primary-button:disabled { opacity: .6; }
+.secondary-button { border: 1px solid #dedce7; color: #514d63; }
+.category-table-wrap { overflow-x: auto; }
+.category-list-card table { width: 100%; border-collapse: collapse; text-align: left; }
+.category-list-card th { background: #f6f5f9; color: #6d697b; font-size: 11px; font-weight: 600; }
+.category-list-card th, .category-list-card td { border-bottom: 1px solid #efedf3; padding: 12px 10px; }
+.category-list-card td { color: #454255; font-size: 12px; }
+.category-actions { white-space: nowrap; }
+.category-actions button { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; color: #6b6680; }
+.category-actions button:hover { color: #49358b; }
+.category-actions .delete-action:hover { color: #dc2626; }
+.category-actions svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.empty-state { color: #858293; font-size: 13px; }
+.category-error, .field-error { color: #b42318; font-size: 11px; }
+
+@media (max-width: 900px) { .category-layout { grid-template-columns: 1fr; } }

@@ -1,0 +1,36 @@
+:host { display: block; min-width: 0; }
+.course-mobile-meta { display: none; }
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  .course-page { padding: 20px; }
+  .course-card { padding: 18px; }
+  .course-title-column { min-width: 210px; }
+  .course-title-column.pl-24 { padding-left: 24px; }
+  .course-date-column { display: none; }
+}
+
+@media (max-width: 640px) {
+  .course-page { padding: 14px; }
+  .course-page > div:first-child { margin-bottom: 14px; }
+  .course-page h1 { font-size: 19px; }
+  .new-course-button { padding: 9px 11px; font-size: 12px; }
+  .course-card { padding: 12px; border-radius: 14px; }
+  .course-card > .mb-6 { margin-bottom: 12px; gap: 8px; }
+  .course-card .overflow-x-auto { overflow-x: visible; }
+  .course-table { table-layout: fixed; }
+  .course-category-column,
+  .course-units-column,
+  .course-date-column { display: none; }
+  .course-title-column { width: auto; padding: 12px 6px; }
+  th.course-title-column { padding-left: 8px; padding-right: 4px; }
+  .course-title-column button { font-size: 11px; }
+  .course-title-content { gap: 10px; }
+  .course-title-content img { width: 44px; height: 44px; }
+  .course-title-content span { max-width: none; overflow-wrap: anywhere; font-size: 12px; }
+  .course-mobile-meta { display: block; margin: 3px 0 0 54px; color: #7b7a88; font-size: 10px; }
+  .course-action-column { width: 106px; padding: 8px 2px; }
+  .course-action-column > div { gap: 0; }
+  .course-action-column .icon-action { width: 32px; height: 32px; }
+  .course-card .mt-8 { margin-top: 18px; }
+  .course-card .mt-8 button { padding: 6px 9px; }
+}

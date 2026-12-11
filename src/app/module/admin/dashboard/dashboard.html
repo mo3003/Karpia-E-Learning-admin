@@ -1,0 +1,58 @@
+<section class="dashboard-page">
+  @if (statisticsError()) {
+    <p class="statistics-error" role="alert">{{ statisticsError() }}</p>
+  }
+  <div class="stats-grid">
+    <article class="stat-card courses-card">
+      <div><p>Courses</p><strong>{{ totalCourses }}</strong></div>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 5.5v16"/></svg>
+    </article>
+    <article class="stat-card students-card">
+      <div><p>Students</p><strong>{{ totalStudents }}</strong></div>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2m-8-5 2 2-2 3-2-3 2-2Z"/></svg>
+    </article>
+  </div>
+
+  <div class="panels-grid">
+    <section class="panel courses-panel">
+      <div class="panel-heading"><h2>Top Learning Courses</h2><a routerLink="/courses">View all</a></div>
+      <ol class="course-list">
+        @for (course of courses; track course.id; let index = $index) {
+          <li class="course-row">
+            <span class="course-rank">#{{ index + 1 }}</span>
+            @if (course.thumbnail) {
+              <img class="course-thumb" [src]="course.thumbnail" [alt]="course.title" />
+            } @else {
+              <span class="course-thumb course-thumb-fallback" aria-hidden="true">{{ course.title.charAt(0).toUpperCase() }}</span>
+            }
+            <div class="course-info"><h3>{{ course.title }}</h3><p>{{ course.description || course.category }}</p></div>
+            @if (course.unitsCount !== undefined) {
+              <span class="course-count">{{ course.unitsCount }} units</span>
+            }
+          </li>
+        }
+      </ol>
+      @if (coursesError()) {
+        <p class="statistics-error" role="alert">{{ coursesError() }}</p>
+      } @else if (!coursesLoading() && courses.length === 0) {
+        <p class="empty-message">No courses found.</p>
+      } @else if (coursesLoading()) {
+        <p class="empty-message">Loading courses…</p>
+      }
+    </section>
+
+    <section class="panel chart-panel">
+      <h2>Student in Courses</h2>
+      <div class="chart-area">
+        <div class="donut-chart" [style.background]="chartGradient" role="img" aria-label="Course distribution by category">
+          <div class="donut-hole"></div>
+        </div>
+      </div>
+      <div class="chart-legend">
+        @for (item of studentStatistics; track item.label) {
+          <span><i [style.background-color]="item.color"></i>{{ item.label }}</span>
+        }
+      </div>
+    </section>
+  </div>
+</section>

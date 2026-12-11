@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormArray,
@@ -7,8 +7,11 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CourseService } from '../../../../services/course.service'; 
+import { CategoryService } from '../../../../services/category.service';
+import { Category } from '../../../../models/category.model';
+import { Course } from '../../../../models/course.model';
 
 @Component({
   selector: 'app-course-create',
@@ -16,20 +19,23 @@ import { CourseService } from '../../../../services/course.service';
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './course-create.html',
 })
-export class CourseCreate {
+export class CourseCreate implements OnInit {
   private fb = inject(FormBuilder);
   private courseService = inject(CourseService);
+  private categoryService = inject(CategoryService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
+  isEditMode = false;
+  isSaving = signal(false);
+  isLoadingCourse = signal(false);
+  submitError = signal('');
+  private courseId: number | null = null;
+  private existingCourse: Course | null = null;
 
   languages = ['English', 'Khmer', 'French', 'Spanish'];
   skillLevels = ['Beginner', 'Intermediate', 'Advanced', 'All Levels'];
-  categories = [
-    'Cybersecurity',
-    'Cloud Security',
-    'Network Security',
-    'Ethical Hacking',
-    'Risk Management',
-  ];
+  categories: Category[] = [];
 
   guides = [
     {
@@ -54,12 +60,45 @@ export class CourseCreate {
     language: ['', [Validators.required]],
     skillLevel: ['', [Validators.required]],
     price: [null as number | null, [Validators.required, Validators.min(0)]],
-    category: ['', [Validators.required]],
-    chapters: this.fb.array([
-      this.createChapterGroup(85, 'chapter-1-intro.mp4'),
-      this.createChapterGroup(null, ''),
-    ]),
+    categoryId: [null as number | null, [Validators.required]],
+    chapters: this.fb.array([this.createChapterGroup(), this.createChapterGroup()]),
   });
+
+  ngOnInit(): void {
+    this.categoryService.getCategories().subscribe({
+      next: (categories) => {
+        this.categories = categories;
+        if (this.existingCourse) {
+          this.form.controls.categoryId.setValue(this.getCategoryId(this.existingCourse));
+        }
+      },
+      error: () => this.submitError.set('Unable to load categories.'),
+    });
+
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    if (!Number.isInteger(id) || id <= 0) return;
+
+    this.isEditMode = true;
+    this.courseId = id;
+    this.isLoadingCourse.set(true);
+    const cachedCourse = this.courseService.getById(id);
+    if (cachedCourse) {
+      this.populateForm(cachedCourse);
+      this.isLoadingCourse.set(false);
+      return;
+    }
+
+    this.courseService.getCourse(id).subscribe({
+      next: (course) => {
+        this.populateForm(course);
+        this.isLoadingCourse.set(false);
+      },
+      error: () => {
+        this.submitError.set('Unable to load this course. Please try again.');
+        this.isLoadingCourse.set(false);
+      },
+    });
+  }
 
   get chapters(): FormArray<FormGroup> {
     return this.form.get('chapters') as FormArray<FormGroup>;
@@ -74,6 +113,30 @@ export class CourseCreate {
       fileName: [fileName],
       uploadProgress: [uploadProgress],
     });
+  }
+
+  private populateForm(course: Course): void {
+    this.existingCourse = course;
+    this.form.patchValue({
+      title: course.title,
+      description: course.description ?? '',
+      language: course.language ?? '',
+      skillLevel: course.skillLevel ?? '',
+      price: course.price ?? null,
+      categoryId: this.getCategoryId(course),
+    });
+    this.coverPreview.set(course.thumbnail || null);
+    this.chapters.clear();
+    const courseChapters = course.chapters?.length ? course.chapters : [{ id: 1, title: '' }];
+    for (const chapter of courseChapters) {
+      const group = this.createChapterGroup(null, chapter.videoFileName ?? '');
+      group.patchValue({ title: chapter.title });
+      this.chapters.push(group);
+    }
+  }
+
+  private getCategoryId(course: Course): number | null {
+    return course.categoryId ?? this.categories.find((category) => category.name === course.category)?.id ?? null;
   }
 
   addChapter(): void {
@@ -124,32 +187,29 @@ export class CourseCreate {
     }
 
     const raw = this.form.getRawValue();
-    const today = new Date().toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
-
-    this.courseService.addCourse({
-      title: raw.title ?? 'Untitled Course',
+    const coursePayload = {
+      categoryId: Number(raw.categoryId),
+      title: raw.title ?? '',
       description: raw.description ?? '',
-      language: raw.language ?? 'English',
-      skillLevel: raw.skillLevel ?? 'Beginner',
-      price: Number(raw.price ?? 0),
-      category: raw.category ?? 'Cybersecurity',
-      unitsCount: this.chapters.length,
-      publishDate: today,
-      thumbnail:
+      language: raw.language ?? '',
+      skillLevel: raw.skillLevel ?? '',
+      thumbnailUrl:
         this.coverPreview() ??
+        this.existingCourse?.thumbnail ??
         'https://placehold.co/80x64/3B2366/ffffff?text=Course',
-      chapters: raw.chapters.map((ch, idx) => ({
-        id: idx + 1,
-        title: ch['title'] || `Chapter ${idx + 1}`,
-        videoFileName: ch['fileName'] || undefined,
-        uploadProgress: ch['uploadProgress'] ?? undefined,
-      })),
-    });
+    };
 
-    this.router.navigate(['/courses']);
+    this.isSaving.set(true);
+    this.submitError.set('');
+    const request = this.isEditMode && this.courseId !== null
+      ? this.courseService.updateCourse(this.courseId, coursePayload)
+      : this.courseService.createCourse(coursePayload);
+    request.subscribe({
+      next: () => void this.router.navigate(['/courses']),
+      error: () => {
+        this.submitError.set(`Unable to ${this.isEditMode ? 'edit' : 'upload'} course. Please try again.`);
+        this.isSaving.set(false);
+      },
+    });
   }
 }

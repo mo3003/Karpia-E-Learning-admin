@@ -1,0 +1,14 @@
+:host { display: block; min-height: 100vh; }
+
+.admin-shell { display: flex; min-height: 100vh; }
+.admin-content { min-width: 0; flex: 1; }
+
+@media (max-width: 640px) {
+  .admin-shell { flex-direction: column; }
+  app-admin-sidebar { position: fixed; inset: auto 0 0; z-index: 50; width: 100%; }
+  .admin-main { padding: 10px 10px 78px; }
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  app-admin-sidebar { width: 68px; }
+}

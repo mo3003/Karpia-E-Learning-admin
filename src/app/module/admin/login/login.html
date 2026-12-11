@@ -4,7 +4,7 @@
 
     <h1 id="login-title">Admin Login</h1>
 
-    <form (ngSubmit)="onLogin()" class="login-form">
+    <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="login-form">
       <label class="login-field">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3.5" y="5.5" width="17" height="13" rx="1.5" />
@@ -12,12 +12,10 @@
         </svg>
         <span class="sr-only">Email</span>
         <input
-          [(ngModel)]="email"
-          name="email"
+          formControlName="email"
           type="email"
           autocomplete="username"
           placeholder="Enter your E-mail"
-          required
         />
       </label>
 
@@ -28,12 +26,10 @@
         </svg>
         <span class="sr-only">Password</span>
         <input
-          [(ngModel)]="password"
-          name="password"
+          formControlName="password"
           [type]="showPassword ? 'text' : 'password'"
           autocomplete="current-password"
           placeholder="Password"
-          required
         />
         <button
           class="password-toggle"
@@ -57,7 +53,7 @@
 
       <div class="login-options">
         <label class="remember-option">
-          <input [(ngModel)]="rememberMe" name="rememberMe" type="checkbox" />
+        <input formControlName="rememberMe" type="checkbox" />
           <span>Remember me</span>
         </label>
         <a href="#" (click)="$event.preventDefault()">Forgot Password ?</a>

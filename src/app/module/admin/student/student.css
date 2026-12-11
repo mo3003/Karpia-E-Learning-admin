@@ -1,0 +1,26 @@
+@media (min-width: 641px) and (max-width: 1023px) {
+  .student-page { padding: 20px; }
+  .student-table th, .student-table td { padding-left: 10px; padding-right: 10px; }
+  .student-phone-column { display: none; }
+  .student-table { min-width: 0; }
+}
+
+@media (max-width: 640px) {
+  .student-page { padding: 14px; }
+  .student-page > div:first-child { gap: 8px; }
+  .student-page h1 { font-size: 18px; }
+  .student-page > div:first-child > button { padding: 8px 10px; font-size: 11px; }
+  .student-page .rounded-xl.bg-white { padding: 12px; }
+  .student-table-wrap { overflow-x: visible; }
+  .student-table { width: 100%; table-layout: fixed; }
+  .student-email-column, .student-phone-column { display: none; }
+  .student-table th, .student-table td { padding: 9px 5px; }
+  .student-table td:first-child > div { gap: 7px; }
+  .student-table td:first-child img { width: 30px; height: 30px; flex: 0 0 30px; }
+  .student-table td:first-child span { overflow-wrap: anywhere; font-size: 11px; }
+  .student-table td:nth-child(4) { width: 76px; }
+  .student-table td:nth-child(5) { width: 102px; white-space: nowrap; }
+  .student-table td:nth-child(5) .icon-action { width: 28px; height: 28px; }
+  .student-table td:nth-child(4) button,
+  .student-table td:nth-child(4) span { padding: 5px 7px; font-size: 9px; }
+}

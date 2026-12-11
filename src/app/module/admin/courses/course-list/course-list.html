@@ -1,17 +1,16 @@
-<div class="p-6">
+<div class="course-page p-6">
   <!-- Top Page Header (if not already in your layout shell) -->
   <div class="mb-6 flex items-center justify-between">
-    <h1 class="text-xl font-semibold text-slate-800">Courses</h1>
     <a
       routerLink="/courses/create"
-      class="inline-flex items-center gap-2 rounded-lg bg-[#3B2366] px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-[#2E1A52] transition"
+      class="new-course-button ml-auto inline-flex items-center gap-2 rounded-lg bg-[#3B2366] px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-[#2E1A52] transition"
     >
       <span>New Course</span>
     </a>
   </div>
 
   <!-- Main Card -->
-  <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+  <div class="course-card rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
     <!-- Toolbar: List/Grid + Sort -->
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
       <div class="inline-flex rounded-lg bg-[#F1F2F6] p-1">
@@ -43,31 +42,35 @@
       </select>
     </div>
 
+    @if (loadError()) {
+      <p class="mb-4 text-sm text-red-600" role="alert">{{ loadError() }}</p>
+    }
+
     <!-- List View -->
     @if (viewMode() === 'list') {
       <div class="overflow-x-auto">
-        <table class="w-full border-collapse text-left">
+        <table class="course-table w-full border-collapse text-left">
           <thead>
             <tr class="bg-[#F7F6FA] text-xs font-medium text-slate-500">
-              <th class="rounded-l-lg py-3.5 pl-24 pr-4">
+              <th class="course-title-column rounded-l-lg py-3.5 pl-24 pr-4">
                 <button type="button" (click)="toggleColumnSort('title')" class="inline-flex items-center gap-1.5 hover:text-slate-800">
                   <span>⇅</span>
                   <span>Courses Title</span>
                 </button>
               </th>
-              <th class="px-4 py-3.5">
+              <th class="course-category-column px-4 py-3.5">
                 <button type="button" (click)="toggleColumnSort('category')" class="inline-flex items-center gap-1.5 hover:text-slate-800">
                   <span>⇅</span>
                   <span>Categories</span>
                 </button>
               </th>
-              <th class="px-4 py-3.5">
+              <th class="course-units-column px-4 py-3.5">
                 <button type="button" (click)="toggleColumnSort('unitsCount')" class="inline-flex items-center gap-1.5 hover:text-slate-800">
                   <span>⇅</span>
                   <span>Units</span>
                 </button>
               </th>
-              <th class="px-4 py-3.5">
+              <th class="course-date-column px-4 py-3.5">
                 <button type="button" (click)="toggleColumnSort('publishDate')" class="inline-flex items-center gap-1.5 hover:text-slate-800">
                   <span>⇅</span>
                   <span>Publish Date</span>
@@ -78,10 +81,10 @@
           </thead>
 
           <tbody class="divide-y divide-slate-100 text-sm">
-            @for (course of sortedCourses(); track course.id) {
+            @for (course of visibleCourses(); track course.id) {
               <tr class="transition hover:bg-slate-50/70">
-                <td class="px-4 py-4">
-                  <div class="flex items-center gap-5">
+                <td class="course-title-column px-4 py-4">
+                  <div class="course-title-content flex items-center gap-5">
                     <img
                       [src]="course.thumbnail"
                       [alt]="course.title"
@@ -91,18 +94,21 @@
                       {{ course.title }}
                     </span>
                   </div>
+                  <span class="course-mobile-meta">{{ course.category }} · {{ course.unitsCount }} videos</span>
                 </td>
-                <td class="px-4 py-4 text-slate-600">{{ course.category }}</td>
-                <td class="px-4 py-4 text-slate-600">{{ course.unitsCount }} Videos</td>
-                <td class="px-4 py-4 text-slate-600">{{ course.publishDate }}</td>
-                <td class="px-4 py-4">
+                <td class="course-category-column px-4 py-4 text-slate-600">{{ course.category }}</td>
+                <td class="course-units-column px-4 py-4 text-slate-600">{{ course.unitsCount }} Videos</td>
+                <td class="course-date-column px-4 py-4 text-slate-600">{{ course.publishDate }}</td>
+                <td class="course-action-column px-4 py-4">
                   <div class="flex items-center justify-end gap-3 text-slate-500">
-                    <button type="button" (click)="editCourse(course)" class="hover:text-[#3B2366]" title="View">👁</button>
-                    <button type="button" (click)="editCourse(course)" class="hover:text-[#3B2366]" title="Edit">✏️</button>
-                    <button type="button" (click)="deleteCourse(course)" class="hover:text-red-600" title="Delete">🗑</button>
+                    <button type="button" (click)="editCourse(course)" class="icon-action hover:text-[#3B2366]" title="View" aria-label="View course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+                    <button type="button" (click)="editCourse(course)" class="icon-action hover:text-[#3B2366]" title="Edit" aria-label="Edit course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L19.8 7.7a2.1 2.1 0 0 0-3-3L4 16.5Z"/><path d="m14.8 6.7 3 3"/></svg></button>
+                    <button type="button" (click)="deleteCourse(course)" class="icon-action hover:text-red-600" title="Delete" aria-label="Delete course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>
                   </div>
                 </td>
               </tr>
+            } @empty {
+              <tr><td colspan="5" class="px-4 py-8 text-center text-sm text-slate-500">{{ loading() ? 'Loading courses…' : 'No courses found.' }}</td></tr>
             }
           </tbody>
         </table>
@@ -110,7 +116,7 @@
     } @else {
       <!-- Grid View -->
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        @for (course of sortedCourses(); track course.id) {
+        @for (course of visibleCourses(); track course.id) {
           <div class="flex flex-col justify-between rounded-xl border border-slate-200 p-4 transition hover:shadow-xs">
             <div>
               <img [src]="course.thumbnail" [alt]="course.title" class="mb-3 h-36 w-full rounded-lg bg-slate-100 object-cover" />
@@ -121,11 +127,13 @@
               <p class="mt-1 text-xs text-slate-500">{{ course.unitsCount }} Videos · {{ course.publishDate }}</p>
             </div>
             <div class="mt-4 flex justify-end gap-3 border-t border-slate-100 pt-3 text-sm text-slate-500">
-              <button type="button" (click)="editCourse(course)" class="hover:text-[#3B2366]">👁</button>
-              <button type="button" (click)="editCourse(course)" class="hover:text-[#3B2366]">✏️</button>
-              <button type="button" (click)="deleteCourse(course)" class="hover:text-red-600">🗑</button>
+              <button type="button" (click)="editCourse(course)" class="icon-action hover:text-[#3B2366]" title="View" aria-label="View course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+              <button type="button" (click)="editCourse(course)" class="icon-action hover:text-[#3B2366]" title="Edit" aria-label="Edit course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L19.8 7.7a2.1 2.1 0 0 0-3-3L4 16.5Z"/><path d="m14.8 6.7 3 3"/></svg></button>
+              <button type="button" (click)="deleteCourse(course)" class="icon-action hover:text-red-600" title="Delete" aria-label="Delete course"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>
             </div>
           </div>
+        } @empty {
+          <p class="col-span-full py-8 text-center text-sm text-slate-500">{{ loading() ? 'Loading courses…' : 'No courses found.' }}</p>
         }
       </div>
     }
@@ -142,7 +150,7 @@
       </button>
 
       <div class="flex items-center gap-1">
-        @for (page of pages; track page) {
+        @for (page of pages(); track page) {
           <button
             type="button"
             (click)="goToPage(page)"
@@ -157,7 +165,7 @@
       <button
         type="button"
         (click)="goToPage(currentPage() + 1)"
-        [disabled]="currentPage() === pages.length"
+        [disabled]="currentPage() >= pages().length"
         class="rounded-md border border-slate-200 px-3.5 py-2 font-medium hover:bg-slate-50 disabled:opacity-40"
       >
         Next »

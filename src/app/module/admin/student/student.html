@@ -1,18 +1,11 @@
-<div class="min-h-full bg-[#f6f7fb] p-6">
+<div class="student-page min-h-full bg-[#f6f7fb] p-6">
   @if (viewMode === 'list') {
     <!-- Top Header -->
     <div class="mb-5 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white text-sm text-gray-600 shadow-xs">
-          ☰
-        </span>
-        <h1 class="text-[22px] font-bold text-[#1e1b3a]">Students</h1>
-      </div>
-
       <button
         type="button"
         (click)="openCreateForm()"
-        class="cursor-pointer rounded-lg bg-[#361858] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#4a2278]"
+        class="ml-auto cursor-pointer rounded-lg bg-[#361858] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#4a2278]"
       >
         New Students
       </button>
@@ -40,13 +33,13 @@
       } @else if (students.length === 0) {
         <p class="py-5 text-center text-sm text-gray-500">No students found.</p>
       } @else {
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse">
+        <div class="student-table-wrap overflow-x-auto">
+          <table class="student-table w-full border-collapse">
             <thead>
               <tr class="bg-[#f4f3f9]">
                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500">Name</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500">Email</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500">Phone</th>
+                <th class="student-email-column px-4 py-3 text-left text-xs font-semibold text-gray-500">Email</th>
+                <th class="student-phone-column px-4 py-3 text-left text-xs font-semibold text-gray-500">Phone</th>
                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500">Status</th>
                 <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500"></th>
               </tr>
@@ -73,8 +66,8 @@
                     </div>
                   </td>
 
-                  <td class="px-4 py-3.5 align-middle text-gray-400">{{ student.email }}</td>
-                  <td class="px-4 py-3.5 align-middle text-gray-400">{{ student.phone || '—' }}</td>
+                  <td class="student-email-column px-4 py-3.5 align-middle text-gray-400">{{ student.email }}</td>
+                  <td class="student-phone-column px-4 py-3.5 align-middle text-gray-400">{{ student.phone || '—' }}</td>
 
                   <td class="px-4 py-3.5 align-middle">
                     @if (isApproved(student)) {
@@ -97,25 +90,25 @@
                       type="button"
                       title="View"
                       (click)="openStudentDetails(student)"
-                      class="cursor-pointer px-1.5 py-1 text-sm text-gray-400 transition hover:text-[#361858]"
+                      class="icon-action cursor-pointer text-gray-400 transition hover:text-[#361858]"
                     >
-                      👁
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
                     </button>
                     <button
                       type="button"
                       title="Edit"
                       (click)="openEditForm(student)"
-                      class="cursor-pointer px-1.5 py-1 text-sm text-gray-400 transition hover:text-[#361858]"
+                      class="icon-action cursor-pointer text-gray-400 transition hover:text-[#361858]"
                     >
-                      ✎
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L19.8 7.7a2.1 2.1 0 0 0-3-3L4 16.5Z"/><path d="m14.8 6.7 3 3"/></svg>
                     </button>
                     <button
                       type="button"
                       title="Delete"
                       (click)="deleteStudent(student)"
-                      class="cursor-pointer px-1.5 py-1 text-sm text-gray-400 transition hover:text-red-600"
+                      class="icon-action cursor-pointer text-gray-400 transition hover:text-red-600"
                     >
-                      🗑
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-10 4v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>
                     </button>
                   </td>
                 </tr>
@@ -165,17 +158,10 @@
   } @else if (viewMode === 'form') {
     <!-- Add / Edit Student Form View -->
     <div class="mb-5 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white text-sm text-gray-600 shadow-xs">
-          ☰
-        </span>
-        <h1 class="text-[22px] font-bold text-[#1e1b3a]">Students</h1>
-      </div>
-
       <button
         type="button"
         (click)="cancelForm()"
-        class="cursor-pointer rounded-lg bg-[#ef2323] px-6 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#d61a1a]"
+        class="ml-auto cursor-pointer rounded-lg bg-[#ef2323] px-6 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#d61a1a]"
       >
         Cancel
       </button>
@@ -287,16 +273,13 @@
     <!-- Quick Detail View -->
     <div class="mb-5 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white text-sm text-gray-600 shadow-xs">
-          ☰
-        </span>
         <h1 class="text-[22px] font-bold text-[#1e1b3a]">Student Details</h1>
       </div>
 
       <button
         type="button"
         (click)="cancelForm()"
-        class="cursor-pointer rounded-lg bg-[#361858] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#4a2278]"
+        class="ml-auto cursor-pointer rounded-lg bg-[#361858] px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#4a2278]"
       >
         Back to Students
       </button>

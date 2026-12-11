@@ -1,4 +1,9 @@
-<header class="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4 sm:px-6">
-  <p class="text-sm font-medium text-slate-700">Admin Portal</p>
-  <button type="button" (click)="logout()" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Log out</button>
+<header class="flex h-12 items-center justify-between border-b border-slate-100 bg-white px-4 sm:px-5">
+  <div class="flex items-center gap-3">
+    @if (pageTitle() === 'Dashboard') {
+      <button type="button" class="flex h-7 w-7 items-center justify-center rounded bg-[#f1f2fa] text-xs text-slate-500" aria-label="Menu">☰</button>
+    }
+    <p class="text-sm font-semibold text-slate-700">{{ pageTitle() }}</p>
+  </div>
+  <button type="button" (click)="logout()" class="rounded px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-50">Log out</button>
 </header>

@@ -1,5 +1,5 @@
 // courses/course-list/course-list.component.ts
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { CourseService } from '../../../../services/course.service'; 
@@ -11,17 +11,36 @@ type SortField = 'title' | 'category' | 'unitsCount' | 'publishDate';
   selector: 'app-course-list',
   standalone: true,
   imports: [CommonModule, RouterLink],
+  styleUrl: './course-list.css',
   templateUrl: './course-list.html',
 })
-export class CourseList {
+export class CourseList implements OnInit {
   private courseService = inject(CourseService);
   private router = inject(Router);
 
   viewMode = signal<'list' | 'grid'>('list');
   sortField = signal<SortField>('title');
   sortDirection = signal<'asc' | 'desc'>('asc');
-  currentPage = signal(3);
-  pages = [1, 2, 3, 4, 5];
+  currentPage = signal(1);
+  readonly pageSize = 8;
+  pages = computed(() =>
+    Array.from(
+      { length: Math.ceil(this.courseService.courses().length / this.pageSize) },
+      (_, index) => index + 1
+    )
+  );
+  loading = signal(true);
+  loadError = signal('');
+
+  ngOnInit(): void {
+    this.courseService.getCourses().subscribe({
+      next: () => this.loading.set(false),
+      error: () => {
+        this.loadError.set('Unable to load courses. Please try again.');
+        this.loading.set(false);
+      },
+    });
+  }
 
   sortedCourses = computed(() => {
     const field = this.sortField();
@@ -35,6 +54,11 @@ export class CourseList {
       }
       return String(valA).localeCompare(String(valB)) * dir;
     });
+  });
+
+  visibleCourses = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize;
+    return this.sortedCourses().slice(start, start + this.pageSize);
   });
 
   toggleColumnSort(field: SortField): void {
@@ -62,7 +86,7 @@ export class CourseList {
   }
 
   goToPage(page: number): void {
-    if (page >= 1 && page <= this.pages.length) {
+    if (page >= 1 && page <= this.pages().length) {
       this.currentPage.set(page);
     }
   }

@@ -4,7 +4,8 @@ import { AuthService } from '../../services/auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const token = inject(AuthService).token;
-  if (!token || request.url.endsWith('/auth/login')) return next(request);
+  const requestPath = request.url.split('?')[0];
+  if (!token || /\/auth\/login(?:\/|$)/.test(requestPath)) return next(request);
 
   return next(
     request.clone({

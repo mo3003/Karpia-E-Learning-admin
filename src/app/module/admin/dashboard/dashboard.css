@@ -1,0 +1,94 @@
+:host { display: block; min-width: 0; }
+
+.dashboard-page { display: grid; gap: 26px; }
+.stats-grid, .panels-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+
+.stat-card {
+  display: flex;
+  min-height: 90px;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 12px;
+  padding: 18px 32px;
+  color: #fff;
+}
+.courses-card { background: #382063; }
+.students-card { background: #ff922e; }
+.stat-card p { margin: 0 0 8px; font-size: 14px; color: rgb(255 255 255 / 85%); }
+.stat-card strong { display: block; font-size: 22px; line-height: 1; font-weight: 700; }
+.stat-card svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; }
+
+.panel { min-width: 0; min-height: 304px; border-radius: 10px; background: #fff; padding: 20px; box-shadow: 0 1px 5px rgb(28 31 58 / 4%); }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.panel h2 { margin: 0; color: #25233a; font-size: 14px; font-weight: 700; }
+.panel-heading a { color: #473386; font-size: 11px; text-decoration: none; }
+.course-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.course-row { display: flex; min-width: 0; align-items: center; gap: 10px; }
+.course-rank { width: 22px; flex: 0 0 22px; color: #28263c; font-size: 13px; font-weight: 700; }
+.course-thumb { display: flex; width: 40px; height: 40px; flex: 0 0 40px; align-items: center; justify-content: center; overflow: hidden; border-radius: 6px; object-fit: cover; font-size: 16px; }
+.course-thumb-fallback { background: #f1eff9; color: #49358b; font-weight: 700; }
+.course-info { min-width: 0; flex: 1; }
+.course-info h3 { overflow: hidden; margin: 0; color: #29273b; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.course-info p { display: -webkit-box; overflow: hidden; margin: 4px 0 0; color: #898795; font-size: 8px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.course-count { flex: 0 0 auto; color: #24a3ad; font-size: 9px; font-weight: 600; }
+.empty-message { margin: 16px 0 0; color: #898795; font-size: 11px; }
+
+.chart-panel h2 { margin-bottom: 12px; }
+.chart-area { display: flex; height: 205px; align-items: center; justify-content: center; }
+.donut-chart { display: flex; width: 164px; height: 164px; align-items: center; justify-content: center; border-radius: 50%; }
+.donut-hole { width: 98px; height: 98px; border-radius: 50%; background: #fff; }
+.chart-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 14px; max-width: 340px; margin: 0 auto; }
+.chart-legend span { display: flex; min-width: 0; align-items: center; gap: 7px; color: #787684; font-size: 9px; white-space: nowrap; }
+.chart-legend i { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; }
+.statistics-error { margin: 0; color: #b42318; font-size: 12px; }
+
+@media (max-width: 600px) {
+  .dashboard-page { gap: 16px; }
+  .stats-grid, .panels-grid { gap: 14px; }
+  .stat-card { min-height: 68px; padding: 13px 16px; border-radius: 9px; }
+  .stat-card p { margin-bottom: 5px; font-size: 11px; }
+  .stat-card strong { font-size: 19px; }
+  .stat-card svg { width: 24px; height: 24px; }
+  .panel { min-height: 245px; padding: 14px; }
+  .panel-heading { margin-bottom: 13px; }
+  .panel h2 { font-size: 11px; }
+  .panel-heading a { font-size: 9px; }
+  .course-list { gap: 9px; }
+  .course-row { gap: 7px; }
+  .course-rank { width: 18px; flex-basis: 18px; font-size: 11px; }
+  .course-thumb { width: 30px; height: 30px; flex-basis: 30px; }
+  .course-info h3 { font-size: 8px; }
+  .course-info p { font-size: 7px; }
+  .course-count { font-size: 7px; }
+  .chart-area { height: 175px; }
+  .donut-chart { width: 148px; height: 148px; }
+  .donut-hole { width: 88px; height: 88px; }
+  .chart-legend { gap: 7px; }
+  .chart-legend span { font-size: 7px; }
+}
+
+@media (max-width: 480px) {
+  .dashboard-page { gap: 11px; }
+  .stats-grid, .panels-grid { gap: 9px; }
+  .panels-grid { grid-template-columns: 1fr; }
+  .stat-card { min-height: 56px; padding: 9px 11px; }
+  .stat-card p { margin-bottom: 4px; font-size: 9px; }
+  .stat-card strong { font-size: 16px; }
+  .stat-card svg { width: 20px; height: 20px; }
+  .panel { min-height: 210px; padding: 10px; }
+  .panel h2 { font-size: 9px; }
+  .panel-heading { margin-bottom: 9px; }
+  .course-list { gap: 7px; }
+  .course-row { gap: 5px; }
+  .course-rank { width: 15px; flex-basis: 15px; font-size: 9px; }
+  .course-thumb { width: 23px; height: 23px; flex-basis: 23px; border-radius: 4px; }
+  .course-info h3 { font-size: 6px; }
+  .course-info p { margin-top: 2px; font-size: 5px; }
+  .course-count { font-size: 5px; }
+  .chart-area { height: 132px; }
+  .donut-chart { width: 108px; height: 108px; }
+  .donut-hole { width: 64px; height: 64px; }
+  .chart-legend { gap: 5px 3px; }
+  .chart-legend span { gap: 4px; font-size: 5px; }
+  .chart-legend i { width: 5px; height: 5px; flex-basis: 5px; }
+}

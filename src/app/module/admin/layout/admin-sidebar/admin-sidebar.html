@@ -1,8 +1,20 @@
-<aside class="w-full bg-[#2f174f] px-5 py-5 text-white lg:min-h-screen lg:w-60 lg:shrink-0">
-  <a routerLink="/dashboard" class="mb-8 block text-xl font-bold tracking-wide">KARPIA</a>
-  <nav aria-label="Admin navigation" class="flex gap-2 overflow-x-auto lg:flex-col">
-    <a routerLink="/dashboard" routerLinkActive="bg-white/15" class="rounded-lg px-4 py-3 text-sm hover:bg-white/10">Dashboard</a>
-    <a routerLink="/courses" routerLinkActive="bg-white/15" class="rounded-lg px-4 py-3 text-sm hover:bg-white/10">Courses</a>
-    <a routerLink="/students" routerLinkActive="bg-white/15" class="rounded-lg px-4 py-3 text-sm hover:bg-white/10">Students</a>
+<aside class="admin-sidebar flex w-[140px] shrink-0 flex-col items-center border-r border-slate-100 bg-white px-3 py-5 text-[#453386] sm:w-[200px]">
+  <a routerLink="/dashboard" class="admin-brand mb-8 flex flex-col items-center" aria-label="Karpia home">
+    <img class="admin-brand-logo h-14 w-14 object-contain" src="/assets/img/logo.png" alt="" />
+    <span class="mt-1 text-xs font-bold tracking-wide"></span>
+  </a>
+  <nav aria-label="Admin navigation" class="admin-sidebar-nav flex w-full flex-col gap-1.5">
+    <a routerLink="/dashboard" routerLinkActive="active-nav" class="side-link" aria-label="Dashboard">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-9Z"/><path d="M9 21v-7h6v7"/></svg><span>Dashboard</span>
+    </a>
+    <a routerLink="/courses" routerLinkActive="active-nav" class="side-link" aria-label="Courses">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 5.5v16"/></svg><span>Courses</span>
+    </a>
+    <a routerLink="/students" routerLinkActive="active-nav" class="side-link" aria-label="Students">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5A4.5 4.5 0 0 1 7 14h4a4.5 4.5 0 0 1 4.5 4.5V20m.5-15.2a3.5 3.5 0 0 1 0 6.8m2 3.1a4.5 4.5 0 0 1 3.5 4.4V20"/></svg><span>Students</span>
+    </a>
+    <a routerLink="/categories" routerLinkActive="active-nav" class="side-link" aria-label="Categories">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Categories</span>
+    </a>
   </nav>
 </aside>

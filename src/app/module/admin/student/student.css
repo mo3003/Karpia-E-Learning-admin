@@ -16,7 +16,8 @@
   .student-email-column, .student-phone-column { display: none; }
   .student-table th, .student-table td { padding: 9px 5px; }
   .student-table td:first-child > div { gap: 7px; }
-  .student-table td:first-child img { width: 30px; height: 30px; flex: 0 0 30px; }
+  .student-table td:first-child img,
+  .student-table td:first-child .student-avatar-fallback { width: 30px; height: 30px; flex: 0 0 30px; }
   .student-table td:first-child span { overflow-wrap: anywhere; font-size: 11px; }
   .student-table td:nth-child(4) { width: 76px; }
   .student-table td:nth-child(5) { width: 102px; white-space: nowrap; }

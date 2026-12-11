@@ -6,4 +6,5 @@ export const COURSES_ROUTES: Routes = [
   { path: '', component: CourseList },
   { path: 'create', component: CourseCreate },
   { path: 'edit/:id', component: CourseCreate },
+  { path: 'view/:id', component: CourseCreate },
 ];

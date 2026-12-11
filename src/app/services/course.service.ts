@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, map, tap } from 'rxjs';
+import { Observable, concatMap, from, map, of, tap, toArray } from 'rxjs';
 import { Course } from '../models/course.model';
 import { environment } from '../environment/environment';
 
@@ -12,7 +12,6 @@ interface CourseApiItem {
   description?: string;
   language?: string;
   skillLevel?: string;
-  price?: number;
   categoryId?: number;
   category?: string | { id?: number; name?: string; categoryName?: string };
   categoryName?: string;
@@ -25,6 +24,7 @@ interface CourseApiItem {
   thumbnailUrl?: string;
   imageUrl?: string;
   coverImage?: string;
+  contentUrl?: string;
   chapters?: Course['chapters'];
 }
 
@@ -42,11 +42,34 @@ export interface CourseWritePayload {
   skillLevel: string;
 }
 
+export interface ChapterWritePayload {
+  title: string;
+  contentUrl: string;
+}
+
+export interface ChapterSavePayload extends ChapterWritePayload {
+  id?: number | null;
+}
+
+interface CourseChapterApiItem {
+  id: number;
+  courseId: number;
+  title: string;
+  contentUrl: string;
+  chapterOrder: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+interface CourseChaptersResponse {
+  data?: CourseChapterApiItem[] | { chapters?: CourseChapterApiItem[] };
+}
+
 @Injectable({ providedIn: 'root' })
 export class CourseService {
   private readonly http = inject(HttpClient);
   private readonly _courses = signal<Course[]>([]);
-  private readonly baseUrl = environment.apiUrl.replace(/\/+$/, '');
+  private readonly baseUrl = environment.apiUrl;
 
   readonly courses = this._courses.asReadonly();
 
@@ -77,8 +100,61 @@ export class CourseService {
       );
   }
 
+  getChaptersByCourseId(courseId: number): Observable<Course['chapters']> {
+    return this.http
+      .get<CourseChaptersResponse | CourseChapterApiItem[]>(`${this.baseUrl}/courses/${courseId}/chapters`)
+      .pipe(
+        map((response) => {
+          const data = Array.isArray(response)
+            ? response
+            : Array.isArray(response.data)
+              ? response.data
+              : response.data?.chapters ?? [];
+          return [...data]
+            .sort((a, b) => a.chapterOrder - b.chapterOrder)
+            .map((chapter) => ({
+              id: chapter.id,
+              courseId: chapter.courseId,
+              title: chapter.title,
+              contentUrl: chapter.contentUrl,
+              chapterOrder: chapter.chapterOrder,
+            }))
+        })
+      );
+  }
+
+  createChapter(courseId: number, chapter: ChapterWritePayload): Observable<unknown> {
+    return this.http.post(`${this.baseUrl}/courses/${courseId}/chapters`, {
+      title: chapter.title,
+      contentUrl: chapter.contentUrl,
+    });
+  }
+
+  updateChapter(
+    chapterId: number,
+    chapter: ChapterWritePayload
+  ): Observable<unknown> {
+    return this.http.put(`${this.baseUrl}/chapters/update/${chapterId}`, {
+      title: chapter.title,
+      contentUrl: chapter.contentUrl,
+    });
+  }
+
+  saveChapters(courseId: number, chapters: ChapterSavePayload[]): Observable<unknown[]> {
+    if (!chapters.length) return of([]);
+    return from(chapters).pipe(
+      concatMap((chapter) => {
+        const payload = { title: chapter.title, contentUrl: chapter.contentUrl };
+        return chapter.id
+          ? this.updateChapter(chapter.id, payload)
+          : this.createChapter(courseId, payload);
+      }),
+      toArray()
+    );
+  }
+
   createCourse(course: CourseWritePayload): Observable<unknown> {
-    return this.http.post(`${this.baseUrl}/courses`, {
+    return this.http.post(`${this.baseUrl}/courses/create`, {
       categoryId: course.categoryId,
       title: course.title,
       description: course.description,
@@ -106,8 +182,10 @@ export class CourseService {
     ]);
   }
 
-  deleteCourse(id: number): void {
-    this._courses.update((list) => list.filter((course) => course.id !== id));
+  deleteCourse(id: number): Observable<unknown> {
+    return this.http.delete(`${this.baseUrl}/courses/delete/${id}`).pipe(
+      tap(() => this._courses.update((list) => list.filter((course) => course.id !== id)))
+    );
   }
 
   getById(id: number): Course | undefined {
@@ -144,7 +222,6 @@ export class CourseService {
         description: item.description,
         language: item.language,
         skillLevel: item.skillLevel,
-        price: item.price,
         category:
           typeof category === 'string'
             ? category

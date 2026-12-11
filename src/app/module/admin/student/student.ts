@@ -19,6 +19,7 @@ export class Students implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   students: Student[] = [];
+  private readonly failedAvatarIds = new Set<number>();
   isLoading = false;
   isSaving = false;
   errorMessage = '';
@@ -167,17 +168,23 @@ export class Students implements OnInit {
 
   getAvatarUrl(student: Student): string {
     const raw = student.avatarUrl;
-    if (!raw) return '/img/avatar-default.png';
+    if (!raw) return '';
     if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
 
     const backendOrigin = environment.apiUrl.replace(/\/api(\/v1)?\/?$/, '');
     return `${backendOrigin}/${raw.replace(/^\/+/, '')}`;
   }
 
-  onAvatarError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-    img.onerror = null;
-    img.src = '/img/avatar-default.png';
+  hasAvatar(student: Student): boolean {
+    return Boolean(student.avatarUrl?.trim()) && !this.failedAvatarIds.has(student.id);
+  }
+
+  getAvatarInitial(name: string): string {
+    return Array.from(name.trim())[0]?.toLocaleUpperCase() ?? '?';
+  }
+
+  onAvatarError(student: Student): void {
+    this.failedAvatarIds.add(student.id);
   }
 
   get pageNumbers(): number[] {
@@ -204,6 +211,7 @@ export class Students implements OnInit {
       .subscribe({
         next: (pageData) => {
           this.students = pageData.content ?? [];
+          this.failedAvatarIds.clear();
           this.totalPages = Math.max(1, pageData.totalPages ?? 1);
           this.totalElements = pageData.totalElements ?? this.students.length;
         },

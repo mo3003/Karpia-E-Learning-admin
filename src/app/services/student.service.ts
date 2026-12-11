@@ -9,6 +9,34 @@ import {
 } from '../models/student.model';
 import { environment } from '../environment/environment';
 
+interface StudentApiItem {
+  id?: number;
+  studentId?: number;
+  username?: string;
+  name?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  phoneNumber?: string;
+  gender?: string;
+  position?: string;
+  company?: string;
+  avatarUrl?: string;
+  status?: string;
+  active?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+interface StudentApiPage {
+  content?: StudentApiItem[];
+  totalElements?: number;
+  totalPages?: number;
+  number?: number;
+  size?: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -28,7 +56,7 @@ export class StudentService {
       .set('sort', `${sortField},${sortDir}`);
 
     return this.http
-      .get<StudentApiResponse<StudentPageResponse> | StudentPageResponse | Student[]>(
+      .get<StudentApiResponse<StudentApiPage | StudentApiItem[]> | StudentApiPage | StudentApiItem[]>(
         this.v1Url('students'),
         { params }
       )
@@ -75,32 +103,57 @@ export class StudentService {
   }
 
   private normalizePage(
-    res: StudentApiResponse<StudentPageResponse> | StudentPageResponse | Student[],
+    res:
+      | StudentApiResponse<StudentApiPage | StudentApiItem[]>
+      | StudentApiPage
+      | StudentApiItem[],
     fallbackPage: number,
     fallbackSize: number
   ): StudentPageResponse {
+    let data: StudentApiPage | StudentApiItem[];
     if (Array.isArray(res)) {
-      return {
-        content: res,
-        totalElements: res.length,
-        totalPages: 1,
-        number: 0,
-        size: res.length || fallbackSize,
-      };
+      data = res;
+    } else if ('data' in res) {
+      data = res.data ?? [];
+    } else {
+      data = res;
     }
 
-    const data =
-      res && typeof res === 'object' && 'data' in res && res.data
-        ? res.data
-        : (res as StudentPageResponse);
+    const page = Array.isArray(data) ? undefined : data;
+    const items: StudentApiItem[] = Array.isArray(data) ? data : (page?.content ?? []);
+    const content = items.map((item, index) => this.normalizeStudent(item, index + 1));
 
-    const content = Array.isArray(data?.content) ? data.content : [];
     return {
       content,
-      totalElements: data?.totalElements ?? content.length,
-      totalPages: data?.totalPages ?? 1,
-      number: data?.number ?? fallbackPage,
-      size: data?.size ?? fallbackSize,
+      totalElements: page?.totalElements ?? content.length,
+      totalPages: page?.totalPages ?? 1,
+      number: page?.number ?? fallbackPage,
+      size: page?.size ?? fallbackSize,
+    };
+  }
+
+  private normalizeStudent(item: StudentApiItem, fallbackId: number): Student {
+    const name =
+      item.name?.trim() ||
+      [item.firstName, item.lastName]
+        .map((part) => part?.trim())
+        .filter((part): part is string => Boolean(part))
+        .join(' ') ||
+      item.username?.trim() ||
+      'Unnamed student';
+
+    return {
+      id: item.id ?? item.studentId ?? fallbackId,
+      name,
+      email: item.email ?? '',
+      phone: item.phone ?? item.phoneNumber,
+      gender: item.gender,
+      position: item.position,
+      company: item.company,
+      avatarUrl: item.avatarUrl,
+      status: item.status ?? (item.active ? 'APPROVED' : 'PENDING'),
+      createdAt: item.createdAt,
+      updatedAt: item.updatedAt,
     };
   }
 

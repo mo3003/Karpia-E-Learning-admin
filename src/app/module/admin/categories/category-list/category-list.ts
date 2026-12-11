@@ -44,7 +44,10 @@ export class CategoryList implements OnInit {
 
   editCategory(category: Category): void {
     this.editingCategoryId = category.id;
-    this.form.setValue({ name: category.name, description: category.description ?? '' });
+    this.form.setValue({
+      name: category.name ?? '',
+      description: category.description ?? '',
+    });
     this.errorMessage.set('');
   }
 
@@ -54,15 +57,20 @@ export class CategoryList implements OnInit {
     this.errorMessage.set('');
   }
 
-  saveCategory(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
+ saveCategory(): void {
+  if (this.form.invalid) {
+    this.form.markAllAsTouched();
+    return;
+  }
 
-    this.isSaving.set(true);
-    this.errorMessage.set('');
-    const payload = this.form.getRawValue();
+  this.isSaving.set(true);
+  this.errorMessage.set('');
+
+  const raw = this.form.getRawValue();
+  const payload: Omit<Category, 'id'> = {
+    name: raw.name.trim(),
+    ...(raw.description.trim() ? { description: raw.description.trim() } : {}),
+  };
     const request = this.editingCategoryId === null
       ? this.categoryService.createCategory(payload)
       : this.categoryService.updateCategory(this.editingCategoryId, payload);
@@ -73,8 +81,17 @@ export class CategoryList implements OnInit {
         this.isSaving.set(false);
         this.loadCategories();
       },
-      error: () => {
-        this.errorMessage.set('Unable to save category. Please try again.');
+      error: (err) => {
+        const serverMessage =
+          typeof err?.error === 'string'
+            ? err.error
+            : err?.error?.message ?? err?.error?.detail ?? err?.message;
+
+        this.errorMessage.set(
+          serverMessage
+            ? `Unable to save category (${err.status}): ${serverMessage}`
+            : `Unable to save category (${err.status ?? 'error'}).`
+        );
         this.isSaving.set(false);
       },
     });

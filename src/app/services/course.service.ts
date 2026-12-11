@@ -89,7 +89,7 @@ export class CourseService {
   }
 
   updateCourse(id: number, course: CourseWritePayload): Observable<unknown> {
-    return this.http.put(`${this.baseUrl}/courses/${id}`, {
+    return this.http.put(`${this.baseUrl}/courses/update/${id}`, {
       categoryId: course.categoryId,
       title: course.title,
       description: course.description,

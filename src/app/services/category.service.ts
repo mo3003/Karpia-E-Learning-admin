@@ -20,7 +20,7 @@ interface CategoryApiResponse {
 @Injectable({ providedIn: 'root' })
 export class CategoryService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiUrl.replace(/\/+$/, '')}/categories`;
+  private readonly baseUrl = `${environment.apiUrl}/categories`;
 
   getCategories(): Observable<Category[]> {
     return this.http.get<CategoryApiResponse | CategoryApiItem[]>(this.baseUrl).pipe(
@@ -29,18 +29,24 @@ export class CategoryService {
   }
 
   createCategory(payload: Omit<Category, 'id'>): Observable<unknown> {
-    return this.http.post(this.baseUrl, { categoryName: payload.name, description: payload.description });
-  }
-
-  updateCategory(id: number, payload: Omit<Category, 'id'>): Observable<unknown> {
-    return this.http.put(`${this.baseUrl}/${id}`, {
-      categoryName: payload.name,
-      description: payload.description,
+    return this.http.post(`${this.baseUrl}/create`, {
+      name: payload.name.trim(),
+      description: payload.description?.trim(),
     });
   }
 
+  updateCategory(id: number, payload: Omit<Category, 'id'>): Observable<unknown> {
+    const body: { name: string; description?: string } = {
+      name: payload.name.trim(),
+    };
+    if (payload.description?.trim()) {
+      body.description = payload.description.trim();
+    }
+    return this.http.put(`${this.baseUrl}/update/${id}`, body);
+  }
+
   deleteCategory(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+    return this.http.delete<void>(`${this.baseUrl}/delete/${id}`);
   }
 
   private normalizeList(response: CategoryApiResponse | CategoryApiItem[]): Category[] {

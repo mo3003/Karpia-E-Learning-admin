@@ -4,8 +4,9 @@ import { Observable, map } from 'rxjs';
 import {
   Student,
   StudentApiResponse,
+  StudentCreatePayload,
   StudentPageResponse,
-  StudentPayload,
+  StudentUpdatePayload,
 } from '../models/student.model';
 import { environment } from '../environment/environment';
 
@@ -20,10 +21,7 @@ interface StudentApiItem {
   phone?: string;
   phoneNumber?: string;
   gender?: string;
-  position?: string;
-  company?: string;
   avatarUrl?: string;
-  status?: string;
   active?: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -35,13 +33,6 @@ interface StudentApiPage {
   totalPages?: number;
   number?: number;
   size?: number;
-}
-
-interface StudentUpdateRequest {
-  firstName?: string;
-  lastName?: string;
-  phoneNumber?: string | null;
-  gender?: string | null;
 }
 
 @Injectable({
@@ -73,32 +64,65 @@ export class StudentService {
       .pipe(map((res) => this.unwrapItem(res)));
   }
 
-  createStudent(payload: StudentPayload): Observable<Student> {
+  createStudent(payload: StudentCreatePayload): Observable<Student> {
     return this.http
-      .post<StudentApiResponse<Student> | Student>(this.v1Url('students'), payload)
-      .pipe(map((res) => this.unwrapItem(res)));
+      .post<StudentApiResponse<StudentApiItem> | StudentApiItem>(this.v1Url('students/create'), payload)
+      .pipe(
+        map((res) => {
+          const item = 'data' in res ? res.data : res;
+          return this.normalizeStudent(item, item.id ?? item.studentId ?? 0);
+        })
+      );
   }
 
-  updateStudent(id: number, payload: Partial<StudentPayload>): Observable<Student> {
+  updateStudent(id: number, payload: StudentUpdatePayload): Observable<Student> {
     return this.http
-      .put<StudentApiResponse<StudentApiItem>>(
+      .put<StudentApiResponse<StudentApiItem | undefined> | StudentApiItem | null>(
         this.v1Url(`students/update/${id}`),
-        this.toUpdateRequest(payload)
+        {
+          username: payload.username.trim(),
+          firstName: payload.firstName.trim(),
+          lastName: payload.lastName.trim(),
+          email: payload.email.trim(),
+          phoneNumber: payload.phoneNumber.trim(),
+          gender: payload.gender,
+        }
       )
-      .pipe(map((res) => this.normalizeStudent(res.data, id)));
+      .pipe(
+        map((res) => {
+          const item = res && typeof res === 'object' && 'data' in res ? res.data : res;
+          return this.normalizeStudent(
+            item ?? {
+              id,
+              username: payload.username,
+              firstName: payload.firstName,
+              lastName: payload.lastName,
+              email: payload.email,
+              phoneNumber: payload.phoneNumber,
+              gender: payload.gender,
+            },
+            id
+          );
+        })
+      );
   }
 
   approveStudent(id: number): Observable<Student> {
     return this.http
-      .patch<StudentApiResponse<Student> | Student>(
+      .patch<StudentApiResponse<StudentApiItem> | StudentApiItem | null>(
         this.v1Url(`students/${id}/approve`),
         {}
       )
-      .pipe(map((res) => this.unwrapItem(res)));
+      .pipe(
+        map((res) => {
+          const item = res && typeof res === 'object' && 'data' in res ? res.data : res;
+          return this.normalizeStudent(item ?? { id, active: true }, id);
+        })
+      );
   }
 
   deleteStudent(id: number): Observable<void> {
-    return this.http.delete<void>(this.v1Url(`students/${id}`));
+    return this.http.delete<void>(this.v1Url(`students/delete/${id}`));
   }
 
   private v1Url(path: string): string {
@@ -152,30 +176,17 @@ export class StudentService {
     return {
       id: item.id ?? item.studentId ?? fallbackId,
       name,
+      username: item.username,
+      firstName: item.firstName,
+      lastName: item.lastName,
       email: item.email ?? '',
       phone: item.phone ?? item.phoneNumber,
       gender: item.gender,
-      position: item.position,
-      company: item.company,
       avatarUrl: item.avatarUrl,
-      status: item.status ?? (item.active ? 'APPROVED' : 'PENDING'),
+      active: item.active ?? false,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
     };
-  }
-
-  private toUpdateRequest(payload: Partial<StudentPayload>): StudentUpdateRequest {
-    const request: StudentUpdateRequest = {};
-
-    if (payload.name !== undefined) {
-      const [firstName = '', ...lastName] = payload.name.trim().split(/\s+/).filter(Boolean);
-      request.firstName = firstName;
-      request.lastName = lastName.join(' ');
-    }
-    if (payload.phone !== undefined) request.phoneNumber = payload.phone || null;
-    if (payload.gender !== undefined) request.gender = payload.gender || null;
-
-    return request;
   }
 
   private unwrapItem(res: StudentApiResponse<Student> | Student): Student {

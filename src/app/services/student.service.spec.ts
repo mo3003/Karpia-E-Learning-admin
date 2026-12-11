@@ -61,7 +61,7 @@ describe('StudentService', () => {
       email: 'sokha@example.test',
       phone: '012345678',
       gender: 'FEMALE',
-      status: 'APPROVED',
+      active: true,
       createdAt: '2026-01-01T00:00:00Z',
     });
     expect(result).toMatchObject({ totalElements: 11, totalPages: 2, number: 0, size: 7 });
@@ -72,12 +72,12 @@ describe('StudentService', () => {
 
     service
       .updateStudent(21, {
-        name: 'Sokha Chan',
-        email: 'sokha@example.test',
-        phone: '012345678',
+        username: 'sokha2',
+        firstName: 'Sokha',
+        lastName: 'Chan',
+        email: 'sokha2@example.test',
+        phoneNumber: '012345678',
         gender: 'FEMALE',
-        position: 'Developer',
-        company: 'Example',
       })
       .subscribe((student) => {
         updatedStudent = student;
@@ -86,8 +86,10 @@ describe('StudentService', () => {
     const request = httpTestingController.expectOne(`${studentsUrl}/update/21`);
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({
+      username: 'sokha2',
       firstName: 'Sokha',
       lastName: 'Chan',
+      email: 'sokha2@example.test',
       phoneNumber: '012345678',
       gender: 'FEMALE',
     });
@@ -95,6 +97,7 @@ describe('StudentService', () => {
       success: true,
       data: {
         id: 21,
+        username: 'sokha2',
         firstName: 'Sokha',
         lastName: 'Chan',
         email: 'sokha@example.test',

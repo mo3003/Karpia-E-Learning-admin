@@ -8,7 +8,7 @@ describe('Students', () => {
   let component: Students;
   let fixture: ComponentFixture<Students>;
   const backendStudents: Student[] = [
-    { id: 1, name: 'Serey Chan', email: 'serey@example.test', status: 'APPROVED' },
+    { id: 1, name: 'Serey Chan', email: 'serey@example.test', active: true },
   ];
 
   beforeEach(async () => {
@@ -57,9 +57,9 @@ describe('Students', () => {
 
   it('sorts fetched students by name in both directions', () => {
     component.students = [
-      { id: 1, name: 'Serey', email: 'serey@example.test', status: 'PENDING' },
-      { id: 2, name: 'Dara', email: 'dara@example.test', status: 'APPROVED' },
-      { id: 3, name: 'Bopha', email: 'bopha@example.test', status: 'PENDING' },
+      { id: 1, name: 'Serey', email: 'serey@example.test', active: false },
+      { id: 2, name: 'Dara', email: 'dara@example.test', active: true },
+      { id: 3, name: 'Bopha', email: 'bopha@example.test', active: false },
     ];
 
     component.sortOption = 'name-asc';

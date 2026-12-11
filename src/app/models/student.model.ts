@@ -1,16 +1,15 @@
-export type StudentStatus = 'PENDING' | 'APPROVED' | string;
-
 export interface Student {
   id: number;
   name: string;
+  username?: string;
+  firstName?: string;
+  lastName?: string;
   email: string;
   secondaryEmail?: string;
   phone?: string;
   gender?: string;
-  position?: string;
-  company?: string;
   avatarUrl?: string;
-  status: StudentStatus;
+  active: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -29,14 +28,21 @@ export interface StudentApiResponse<T> {
   data: T;
 }
 
-export interface StudentPayload {
-  name: string;
-  gender: string;
+export interface StudentUpdatePayload {
+  username: string;
+  firstName: string;
+  lastName: string;
   email: string;
-  secondaryEmail?: string;
-  phone?: string;
-  position?: string;
-  company?: string;
-  avatarUrl?: string;
-  status?: StudentStatus;
+  phoneNumber: string;
+  gender: string;
+}
+
+export interface StudentCreatePayload {
+  username: string;
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+  gender: string;
 }

@@ -22,17 +22,20 @@
         >
           <option value="name-asc">Sort A–Z</option>
           <option value="name-desc">Sort Z–A</option>
-          <option value="status">Sort Status</option>
+          <option value="active">Sort Active/Inactive</option>
         </select>
       </div>
 
-      @if (isLoading) {
+      @if (isLoading && students.length === 0) {
         <p class="py-5 text-center text-sm text-gray-500">Loading students...</p>
       } @else if (errorMessage) {
         <p class="py-5 text-center text-sm text-red-600">{{ errorMessage }}</p>
       } @else if (students.length === 0) {
         <p class="py-5 text-center text-sm text-gray-500">No students found.</p>
       } @else {
+        @if (isLoading) {
+          <p class="mb-3 text-xs text-gray-500" role="status">Updating student list…</p>
+        }
         <div class="student-table-wrap overflow-x-auto">
           <table class="student-table w-full border-collapse">
             <thead>
@@ -40,7 +43,7 @@
                 <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500">Name</th>
                 <th class="student-email-column px-4 py-3 text-left text-xs font-semibold text-gray-500">Email</th>
                 <th class="student-phone-column px-4 py-3 text-left text-xs font-semibold text-gray-500">Phone</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500">Status</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500">Active</th>
                 <th class="px-4 py-3 text-right text-xs font-semibold text-gray-500"></th>
               </tr>
             </thead>
@@ -66,11 +69,6 @@
                       }
                       <div class="flex flex-col">
                         <span class="font-semibold text-gray-800">{{ student.name }}</span>
-                        @if (student.company || student.position) {
-                          <span class="text-[11px] text-gray-400">
-                            {{ student.company || student.position }}
-                          </span>
-                        }
                       </div>
                     </div>
                   </td>
@@ -79,9 +77,9 @@
                   <td class="student-phone-column px-4 py-3.5 align-middle text-gray-400">{{ student.phone || '—' }}</td>
 
                   <td class="px-4 py-3.5 align-middle">
-                    @if (isApproved(student)) {
+                    @if (isActive(student)) {
                       <span class="inline-block rounded-md bg-[#8b8d98] px-4 py-1.5 text-xs font-semibold text-white">
-                        Approved
+                        Active
                       </span>
                     } @else {
                       <button
@@ -89,7 +87,7 @@
                         (click)="approveStudent(student)"
                         class="cursor-pointer rounded-md bg-[#f48c28] px-4.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#df7b1b]"
                       >
-                        Approve
+                        Activate
                       </button>
                     }
                   </td>
@@ -182,107 +180,97 @@
       }
       @if (editingStudentId !== null) {
         <p class="mb-3 text-sm text-gray-500">
-          The backend allows editing a student's name, gender, and phone number.
+          Update the student's account and contact information.
         </p>
       }
 
-      <form (ngSubmit)="saveStudent()">
-        <h2 class="mb-4 text-sm font-bold text-gray-800">Personal Information</h2>
-
+      <form (ngSubmit)="saveStudent()" novalidate>
+        @if (editingStudentId === null) {
+        <h2 class="mb-4 text-sm font-bold text-gray-800">Create Student</h2>
         <div class="mb-3.5 grid grid-cols-1 gap-x-7 gap-y-4 md:grid-cols-2">
           <div class="flex flex-col gap-1.5">
-            <label for="studentName" class="text-xs font-medium text-gray-700">Name</label>
+            <label for="studentUsername" class="text-xs font-medium text-gray-700">Username</label>
             <input
-              id="studentName"
+              id="studentUsername"
               type="text"
-              name="name"
-              [(ngModel)]="formModel.name"
+              name="username"
+              [(ngModel)]="createModel.username"
               placeholder="Type Here"
               required
               class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none"
             />
           </div>
-
+          <div class="flex flex-col gap-1.5">
+            <label for="studentFirstName" class="text-xs font-medium text-gray-700">First name</label>
+            <input id="studentFirstName" type="text" name="firstName" [(ngModel)]="createModel.firstName" required placeholder="Type Here" class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="studentLastName" class="text-xs font-medium text-gray-700">Last name</label>
+            <input id="studentLastName" type="text" name="lastName" [(ngModel)]="createModel.lastName" required placeholder="Type Here" class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="studentEmail" class="text-xs font-medium text-gray-700">Email</label>
+            <input id="studentEmail" type="email" name="email" [(ngModel)]="createModel.email" required placeholder="Type Here" class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="studentPassword" class="text-xs font-medium text-gray-700">Password</label>
+            <input id="studentPassword" type="password" name="password" [(ngModel)]="createModel.password" required minlength="8" placeholder="At least 8 characters" class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="studentPhone" class="text-xs font-medium text-gray-700">Phone number</label>
+            <input id="studentPhone" type="tel" name="phoneNumber" [(ngModel)]="createModel.phoneNumber" required placeholder="0123445566" class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none" />
+          </div>
           <div class="flex flex-col gap-1.5">
             <label for="studentGender" class="text-xs font-medium text-gray-700">Gender</label>
-            <select
-              id="studentGender"
-              name="gender"
-              [(ngModel)]="formModel.gender"
-              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none"
-            >
+            <select id="studentGender" name="gender" [(ngModel)]="createModel.gender" required class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none">
               <option value="">Please Select</option>
-              <option value="FEMALE">Female</option>
               <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
               <option value="OTHER">Other</option>
             </select>
           </div>
         </div>
-
+        } @else {
+        <h2 class="mb-4 text-sm font-bold text-gray-800">Edit Student</h2>
         <div class="mb-3.5 grid grid-cols-1 gap-x-7 gap-y-4 md:grid-cols-2">
           <div class="flex flex-col gap-1.5">
-            <label for="studentEmail" class="text-xs font-medium text-gray-700">Email</label>
-            <input
-              id="studentEmail"
-              type="email"
-              name="email"
-              [(ngModel)]="formModel.email"
-              [disabled]="editingStudentId !== null"
-              placeholder="Type Here"
-              required
-              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
-            />
+            <label for="studentEditUsername" class="text-xs font-medium text-gray-700">Username</label>
+            <input id="studentEditUsername" type="text" name="editUsername" [(ngModel)]="formModel.username" required placeholder="Type Here" class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none" />
           </div>
-
           <div class="flex flex-col gap-1.5">
-            <label for="studentPhone" class="text-xs font-medium text-gray-700">Phone</label>
-            <input
-              id="studentPhone"
-              type="text"
-              name="phone"
-              [(ngModel)]="formModel.phone"
-              placeholder="Type Here"
-              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none"
-            />
+            <label for="studentEditFirstName" class="text-xs font-medium text-gray-700">First name</label>
+            <input id="studentEditFirstName" type="text" name="editFirstName" [(ngModel)]="formModel.firstName" required placeholder="Type Here" class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="studentEditLastName" class="text-xs font-medium text-gray-700">Last name</label>
+            <input id="studentEditLastName" type="text" name="editLastName" [(ngModel)]="formModel.lastName" required placeholder="Type Here" class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="studentEditEmail" class="text-xs font-medium text-gray-700">Email</label>
+            <input id="studentEditEmail" type="email" name="editEmail" [(ngModel)]="formModel.email" required placeholder="Type Here" class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="studentEditPhone" class="text-xs font-medium text-gray-700">Phone number</label>
+            <input id="studentEditPhone" type="tel" name="editPhoneNumber" [(ngModel)]="formModel.phoneNumber" placeholder="Type Here" class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="studentEditGender" class="text-xs font-medium text-gray-700">Gender</label>
+            <select id="studentEditGender" name="editGender" [(ngModel)]="formModel.gender" required class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none">
+              <option value="">Please Select</option>
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+              <option value="OTHER">Other</option>
+            </select>
           </div>
         </div>
-
-        <h2 class="mb-4 mt-6 text-sm font-bold text-gray-800">Work</h2>
-
-        <div class="mb-3.5 grid grid-cols-1 gap-x-7 gap-y-4 md:grid-cols-2">
-          <div class="flex flex-col gap-1.5">
-            <label for="studentPosition" class="text-xs font-medium text-gray-700">Position</label>
-            <input
-              id="studentPosition"
-              type="text"
-              name="position"
-              [(ngModel)]="formModel.position"
-              [disabled]="editingStudentId !== null"
-              placeholder="Type Here"
-              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
-            />
-          </div>
-
-          <div class="flex flex-col gap-1.5">
-            <label for="studentCompany" class="text-xs font-medium text-gray-700">Company</label>
-            <input
-              id="studentCompany"
-              type="text"
-              name="company"
-              [(ngModel)]="formModel.company"
-              [disabled]="editingStudentId !== null"
-              placeholder="Type Here"
-              class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-100"
-            />
-          </div>
-        </div>
+        }
 
         <button
           type="submit"
           [disabled]="isSaving"
           class="mt-7 w-full cursor-pointer rounded-lg bg-[#361858] py-3 text-sm font-semibold text-white transition hover:bg-[#4a2278] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {{ isSaving ? 'Saving...' : 'Save' }}
+          {{ isSaving ? 'Saving...' : editingStudentId !== null ? 'Update Student' : 'Create Student' }}
         </button>
       </form>
     </div>
@@ -307,9 +295,7 @@
       <p><strong class="text-gray-900">Email:</strong> {{ selectedStudent.email }}</p>
       <p><strong class="text-gray-900">Phone:</strong> {{ selectedStudent.phone || '—' }}</p>
       <p><strong class="text-gray-900">Gender:</strong> {{ selectedStudent.gender || '—' }}</p>
-      <p><strong class="text-gray-900">Position:</strong> {{ selectedStudent.position || '—' }}</p>
-      <p><strong class="text-gray-900">Company:</strong> {{ selectedStudent.company || '—' }}</p>
-      <p><strong class="text-gray-900">Status:</strong> {{ selectedStudent.status }}</p>
+      <p><strong class="text-gray-900">Active:</strong> {{ selectedStudent.active ? 'Yes' : 'No' }}</p>
     </div>
   }
 </div>

@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { StudentCreatePayload } from '../../../../models/student.model';
 import { StudentService } from '../../../../services/student.service';
 
 @Component({
@@ -15,17 +16,18 @@ export class StudentForm {
   private studentService = inject(StudentService);
   private router = inject(Router);
 
-  genders = ['Male', 'Female', 'Other'];
+  genders = ['MALE', 'FEMALE', 'OTHER'];
   saving = signal(false);
   errorMessage = signal('');
 
   form = this.fb.nonNullable.group({
-    name: ['', [Validators.required, Validators.minLength(2)]],
+    username: ['', [Validators.required, Validators.minLength(2)]],
+    firstName: ['', Validators.required],
+    lastName: ['', Validators.required],
     gender: ['', [Validators.required]],
     email: ['', [Validators.required, Validators.email]],
-    secondaryEmail: ['', [Validators.email]],
-    position: ['', [Validators.required]],
-    company: ['', [Validators.required]],
+    password: ['', [Validators.required, Validators.minLength(8)]],
+    phoneNumber: ['', Validators.required],
   });
 
   onSubmit(): void {
@@ -38,14 +40,17 @@ export class StudentForm {
     this.errorMessage.set('');
     const raw = this.form.getRawValue();
 
-    this.studentService.createStudent({
-      name: raw.name.trim(),
-      gender: raw.gender,
+    const payload: StudentCreatePayload = {
+      username: raw.username.trim(),
       email: raw.email.trim(),
-      secondaryEmail: raw.secondaryEmail.trim(),
-      position: raw.position.trim(),
-      company: raw.company.trim(),
-    }).subscribe({
+      password: raw.password,
+      firstName: raw.firstName.trim(),
+      lastName: raw.lastName.trim(),
+      phoneNumber: raw.phoneNumber.trim(),
+      gender: raw.gender,
+    };
+
+    this.studentService.createStudent(payload).subscribe({
       next: () => {
         this.saving.set(false);
         void this.router.navigate(['/students']);

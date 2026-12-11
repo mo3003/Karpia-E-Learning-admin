@@ -18,126 +18,50 @@
     class="rounded-2xl bg-white px-8 py-9 shadow-xs"
   >
     <div class="max-w-4xl space-y-8">
-      <!-- Personal Information -->
       <section>
-        <h2 class="mb-5 text-sm font-semibold text-slate-800">
-          Personal Information
-        </h2>
-
+        <h2 class="mb-5 text-sm font-semibold text-slate-800">Student Information</h2>
         <div class="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
-          <!-- Name -->
           <div>
-            <label for="studentName" class="mb-2 block text-xs font-medium text-slate-700">
-              Name
-            </label>
-            <input
-              id="studentName"
-              type="text"
-              formControlName="name"
-              placeholder="Type Here"
-              class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
-            />
-            @if (form.controls.name.touched && form.controls.name.invalid) {
-              <p class="mt-1 text-[11px] text-red-600">Name is required.</p>
+            <label for="studentUsername" class="mb-2 block text-xs font-medium text-slate-700">Username</label>
+            <input id="studentUsername" type="text" formControlName="username" placeholder="sereyphem19" class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20" />
+            @if (form.controls.username.touched && form.controls.username.invalid) {
+              <p class="mt-1 text-[11px] text-red-600">Username is required.</p>
             }
           </div>
-
-          <!-- Gender -->
           <div>
-            <label for="studentGender" class="mb-2 block text-xs font-medium text-slate-700">
-              Gender
-            </label>
-            <select
-              id="studentGender"
-              formControlName="gender"
-              class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
-              [class.text-slate-400]="!form.controls.gender.value"
-            >
-              <option value="" disabled>Please Select</option>
-              @for (g of genders; track g) {
-                <option [value]="g" class="text-slate-800">{{ g }}</option>
-              }
-            </select>
-            @if (form.controls.gender.touched && form.controls.gender.invalid) {
-              <p class="mt-1 text-[11px] text-red-600">Please select a gender.</p>
-            }
+            <label for="studentFirstName" class="mb-2 block text-xs font-medium text-slate-700">First name</label>
+            <input id="studentFirstName" type="text" formControlName="firstName" placeholder="Serey" class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20" />
           </div>
-
-          <!-- Email (Left) -->
           <div>
-            <label for="studentEmail" class="mb-2 block text-xs font-medium text-slate-700">
-              Email
-            </label>
-            <input
-              id="studentEmail"
-              type="email"
-              formControlName="email"
-              placeholder="Type Here"
-              class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
-            />
+            <label for="studentLastName" class="mb-2 block text-xs font-medium text-slate-700">Last name</label>
+            <input id="studentLastName" type="text" formControlName="lastName" placeholder="Phem19" class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20" />
+          </div>
+          <div>
+            <label for="studentEmail" class="mb-2 block text-xs font-medium text-slate-700">Email</label>
+            <input id="studentEmail" type="email" formControlName="email" placeholder="serey19@gmail.com" class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20" />
             @if (form.controls.email.touched && form.controls.email.invalid) {
               <p class="mt-1 text-[11px] text-red-600">Enter a valid email address.</p>
             }
           </div>
-
-          <!-- Secondary email -->
           <div>
-            <label for="studentSecondaryEmail" class="mb-2 block text-xs font-medium text-slate-700">
-              Secondary email
-            </label>
-            <input
-              id="studentSecondaryEmail"
-              type="email"
-              formControlName="secondaryEmail"
-              placeholder="Type Here"
-              class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
-            />
-            @if (form.controls.secondaryEmail.touched && form.controls.secondaryEmail.invalid) {
-              <p class="mt-1 text-[11px] text-red-600">Enter a valid email address.</p>
+            <label for="studentPassword" class="mb-2 block text-xs font-medium text-slate-700">Password</label>
+            <input id="studentPassword" type="password" formControlName="password" minlength="8" placeholder="At least 8 characters" class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20" />
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+              <p class="mt-1 text-[11px] text-red-600">Password must be at least 8 characters.</p>
             }
           </div>
-        </div>
-      </section>
-
-      <!-- Work -->
-      <section>
-        <h2 class="mb-5 text-sm font-semibold text-slate-800">
-          Work
-        </h2>
-
-        <div class="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
-          <!-- Position -->
           <div>
-            <label for="studentPosition" class="mb-2 block text-xs font-medium text-slate-700">
-              Position
-            </label>
-            <input
-              id="studentPosition"
-              type="text"
-              formControlName="position"
-              placeholder="Type Here"
-              class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
-            />
-            @if (form.controls.position.touched && form.controls.position.invalid) {
-              <p class="mt-1 text-[11px] text-red-600">Position is required.</p>
-            }
+            <label for="studentPhone" class="mb-2 block text-xs font-medium text-slate-700">Phone number</label>
+            <input id="studentPhone" type="tel" formControlName="phoneNumber" placeholder="0123445566" class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20" />
           </div>
-
-          <!-- Company -->
           <div>
-            <label for="studentCompany" class="mb-2 block text-xs font-medium text-slate-700">
-              Company
-            </label>
-            <input
-              id="studentCompany"
-              type="text"
-              formControlName="company"
-              placeholder="Type Here"
-              class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
-            />
-            @if (form.controls.company.touched && form.controls.company.invalid) {
-              <p class="mt-1 text-[11px] text-red-600">Company is required.</p>
-            }
+            <label for="studentGender" class="mb-2 block text-xs font-medium text-slate-700">Gender</label>
+            <select id="studentGender" formControlName="gender" class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20">
+              <option value="" disabled>Please Select</option>
+              @for (gender of genders; track gender) {
+                <option [value]="gender">{{ gender }}</option>
+              }
+            </select>
           </div>
         </div>
       </section>

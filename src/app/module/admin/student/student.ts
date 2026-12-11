@@ -1,12 +1,12 @@
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { finalize, timeout } from 'rxjs';
-import { Student, StudentPayload } from '../../../models/student.model'; 
+import { Student, StudentCreatePayload, StudentUpdatePayload } from '../../../models/student.model';
 import { StudentService } from '../../../services/student.service';
 import { environment } from '../../../environment/environment';
 
-type SortOption = 'name-asc' | 'name-desc' | 'status';
+type SortOption = 'name-asc' | 'name-desc' | 'active';
 
 @Component({
   selector: 'app-students',
@@ -17,6 +17,7 @@ type SortOption = 'name-asc' | 'name-desc' | 'status';
 export class Students implements OnInit {
   private readonly studentService = inject(StudentService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   students: Student[] = [];
   private readonly failedAvatarIds = new Set<number>();
@@ -38,7 +39,8 @@ export class Students implements OnInit {
   totalElements = 0;
 
   // Form model (no static placeholder data)
-  formModel: StudentPayload = this.createEmptyForm();
+  formModel: StudentUpdatePayload = this.createEmptyForm();
+  createModel: StudentCreatePayload = this.createEmptyCreateForm();
 
   ngOnInit(): void {
     this.loadStudents();
@@ -48,20 +50,21 @@ export class Students implements OnInit {
     this.editingStudentId = null;
     this.formErrorMessage = '';
     this.formModel = this.createEmptyForm();
+    this.createModel = this.createEmptyCreateForm();
     this.viewMode = 'form';
   }
 
   openEditForm(student: Student): void {
     this.editingStudentId = student.id;
     this.formErrorMessage = '';
+    const nameParts = student.name.trim().split(/\s+/);
     this.formModel = {
-      name: student.name ?? '',
-      gender: student.gender ?? '',
+      username: student.username ?? '',
+      firstName: student.firstName ?? nameParts[0] ?? '',
+      lastName: student.lastName ?? nameParts.slice(1).join(' '),
       email: student.email ?? '',
-      phone: student.phone ?? '',
-      position: student.position ?? '',
-      company: student.company ?? '',
-      status: student.status ?? 'PENDING',
+      phoneNumber: student.phone ?? '',
+      gender: student.gender ?? '',
     };
     this.viewMode = 'form';
   }
@@ -80,8 +83,6 @@ export class Students implements OnInit {
 
   onSortChange(option: SortOption): void {
     this.sortOption = option;
-    this.currentPage = 0;
-    this.loadStudents();
   }
 
   get sortedStudents(): Student[] {
@@ -89,8 +90,8 @@ export class Students implements OnInit {
 
     return [...this.students].sort((a, b) => {
       const comparison =
-        this.sortOption === 'status'
-          ? collator.compare(String(a.status), String(b.status)) ||
+        this.sortOption === 'active'
+          ? Number(a.active) - Number(b.active) ||
             collator.compare(a.name, b.name)
           : collator.compare(a.name, b.name);
 
@@ -106,19 +107,19 @@ export class Students implements OnInit {
     this.loadStudents();
   }
 
-  isApproved(student: Student): boolean {
-    return String(student.status).toUpperCase() === 'APPROVED';
+  isActive(student: Student): boolean {
+    return student.active;
   }
 
   approveStudent(student: Student): void {
-    if (this.isApproved(student)) return;
+    if (this.isActive(student)) return;
 
     this.studentService
       .approveStudent(student.id)
       .pipe(timeout({ first: 10000 }), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updated) => {
-          student.status = updated?.status ?? 'APPROVED';
+          student.active = updated?.active ?? true;
         },
         error: () => {
           this.errorMessage = 'Unable to approve student.';
@@ -127,8 +128,30 @@ export class Students implements OnInit {
   }
 
   saveStudent(): void {
-    if (!this.formModel.name.trim() || !this.formModel.email.trim()) {
-      this.formErrorMessage = 'Name and Email are required.';
+    const isCreating = this.editingStudentId === null;
+    const email = isCreating ? this.createModel.email : this.formModel.email;
+    const invalidEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+    if (isCreating) {
+      if (
+        !this.createModel.username.trim() ||
+        invalidEmail ||
+        this.createModel.password.length < 8 ||
+        !this.createModel.firstName.trim() ||
+        !this.createModel.lastName.trim() ||
+        !this.createModel.phoneNumber.trim() ||
+        !this.createModel.gender
+      ) {
+        this.formErrorMessage = 'Complete all required fields. Password must be at least 8 characters.';
+        return;
+      }
+    } else if (
+      !this.formModel.username.trim() ||
+      !this.formModel.firstName.trim() ||
+      !this.formModel.lastName.trim() ||
+      invalidEmail ||
+      !this.formModel.gender
+    ) {
+      this.formErrorMessage = 'Complete username, name, email, and gender fields.';
       return;
     }
 
@@ -139,29 +162,38 @@ export class Students implements OnInit {
       this.editingStudentId !== null
         ? this.studentService.updateStudent(this.editingStudentId, this.formModel)
         : this.studentService.createStudent({
-            ...this.formModel,
-            status: 'PENDING',
+            ...this.createModel,
+            username: this.createModel.username.trim(),
+            email: this.createModel.email.trim(),
+            firstName: this.createModel.firstName.trim(),
+            lastName: this.createModel.lastName.trim(),
+            phoneNumber: this.createModel.phoneNumber.trim(),
+            gender: this.createModel.gender.toUpperCase(),
           });
 
     request$
       .pipe(
         timeout({ first: 10000 }),
+        takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.isSaving = false;
-        }),
-        takeUntilDestroyed(this.destroyRef)
+          this.changeDetector.markForCheck();
+        })
       )
       .subscribe({
         next: () => {
-          this.viewMode = 'list';
-          this.editingStudentId = null;
+          this.cancelForm();
           this.loadStudents();
+          this.changeDetector.markForCheck();
         },
-        error: (err: { status?: number }) => {
+        error: (err: { status?: number; name?: string }) => {
           this.formErrorMessage =
             err.status === 403
               ? 'You do not have permission to save student records.'
-              : 'Failed to save student. Please check your input and try again.';
+              : err.name === 'TimeoutError'
+                ? 'The student update request timed out. Please try again.'
+                : 'Failed to save student. Please check your input and try again.';
+          this.changeDetector.markForCheck();
         },
       });
   }
@@ -215,6 +247,7 @@ export class Students implements OnInit {
         timeout({ first: 10000 }),
         finalize(() => {
           this.isLoading = false;
+          this.changeDetector.markForCheck();
         }),
         takeUntilDestroyed(this.destroyRef)
       )
@@ -224,6 +257,7 @@ export class Students implements OnInit {
           this.failedAvatarIds.clear();
           this.totalPages = Math.max(1, pageData.totalPages ?? 1);
           this.totalElements = pageData.totalElements ?? this.students.length;
+          this.changeDetector.markForCheck();
         },
         error: (err: { status?: number }) => {
           this.students = [];
@@ -231,19 +265,31 @@ export class Students implements OnInit {
             err.status === 403
               ? 'Access denied (403) when loading students. Check authentication or backend security rules.'
               : 'Unable to load students.';
+          this.changeDetector.markForCheck();
         },
       });
   }
 
-  private createEmptyForm(): StudentPayload {
+  private createEmptyForm(): StudentUpdatePayload {
     return {
-      name: '',
-      gender: '',
+      username: '',
+      firstName: '',
+      lastName: '',
       email: '',
-      phone: '',
-      position: '',
-      company: '',
-      status: 'PENDING',
+      phoneNumber: '',
+      gender: '',
+    };
+  }
+
+  private createEmptyCreateForm(): StudentCreatePayload {
+    return {
+      username: '',
+      email: '',
+      password: '',
+      firstName: '',
+      lastName: '',
+      phoneNumber: '',
+      gender: '',
     };
   }
 }

@@ -23,10 +23,13 @@ export interface LoginResponse {
 }
 
 interface ApiLoginResponse {
-  data: {
-    user: AuthUser;
-    token: { accessToken: string };
-  };
+  success?: boolean;
+  message?: string;
+  errors?: Record<string, unknown> | null;
+  data?: {
+    user?: AuthUser;
+    token?: { accessToken?: string };
+  } | null;
 }
 
 interface ApiUserResponse {
@@ -55,15 +58,27 @@ export class AuthService {
       })
       .pipe(
         map((response) => {
-          const user = response.data.user;
+          const user = response.data?.user;
+          const token = response.data?.token?.accessToken;
+          if (response.success === false || !user || !token) {
+            const validationErrors = Object.entries(response.errors ?? {})
+              .flatMap(([, detail]) => {
+                const messages = Array.isArray(detail) ? detail : [detail];
+                return messages
+                  .filter((message): message is string => typeof message === 'string' && Boolean(message.trim()))
+                  .map((message) => message.trim());
+              })
+              .join(' ');
+            throw new Error(validationErrors || response.message || 'Login failed. Check your details and try again.');
+          }
           // A successful response from the admin login endpoint is the server's
           // confirmation that this account may enter the admin application.
           const roles = user.roles?.length
             ? user.roles
-            : this.readRoles(response.data.token.accessToken) ?? ['ADMIN'];
+            : this.readRoles(token) ?? ['ADMIN'];
           return {
             user: { ...user, roles, role: user.role ?? roles?.[0] },
-            token: response.data.token.accessToken,
+            token,
           } satisfies LoginResponse;
         }),
         tap((response) => {

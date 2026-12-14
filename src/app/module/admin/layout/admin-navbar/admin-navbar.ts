@@ -32,6 +32,7 @@ export class AdminNavbar {
     if (path === 'courses') return 'Courses';
     if (path.startsWith('students')) return 'Students';
     if (path.startsWith('categories')) return 'Categories';
+    if (path === 'profile') return 'Admin Profile';
     if (path === '' || path === 'dashboard') return 'Dashboard';
     return 'Dashboard';
   }

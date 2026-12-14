@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map, tap } from 'rxjs';
+import { Observable, map, switchMap, tap } from 'rxjs';
 import { environment } from '../environment/environment';
 
 export interface AuthUser {
@@ -27,6 +27,11 @@ interface ApiLoginResponse {
     user: AuthUser;
     token: { accessToken: string };
   };
+}
+
+interface ApiUserResponse {
+  data?: AuthUser | { user?: AuthUser } | null;
+  user?: AuthUser;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -73,6 +78,63 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem(this.storageKey);
     sessionStorage.removeItem(this.storageKey);
+  }
+
+  getMyProfile(): Observable<AuthUser> {
+    return this.http
+      .get<ApiUserResponse | AuthUser>(`${environment.apiUrl.replace(/\/+$/, '')}/users/me`)
+      .pipe(
+        map((response) => this.unwrapUser(response)),
+        tap((user) => this.replaceCurrentUser({
+          ...user,
+          name: user.name || [user.firstName, user.lastName].filter(Boolean).join(' '),
+        }))
+      );
+  }
+
+  updateMyProfile(
+    profile: Pick<AuthUser, 'firstName' | 'lastName' | 'username' | 'email' | 'phoneNumber'>
+  ): Observable<AuthUser> {
+    return this.http
+      .put<unknown>(
+        `${environment.apiUrl.replace(/\/+$/, '')}/users/me`,
+        profile
+      )
+      .pipe(switchMap(() => this.getMyProfile()));
+  }
+
+  private replaceCurrentUser(user: AuthUser): void {
+    const saved = this.readSavedAuth();
+    if (!saved) return;
+
+    const updatedUser: AuthUser = {
+      ...user,
+      role: user.role ?? saved.user.role,
+      roles: user.roles?.length
+        ? user.roles
+        : user.role
+          ? [user.role]
+          : saved.user.roles,
+    };
+    const updated = { ...saved, user: updatedUser };
+    const storage = localStorage.getItem(this.storageKey) ? localStorage : sessionStorage;
+    storage.setItem(this.storageKey, JSON.stringify(updated));
+  }
+
+  private unwrapUser(response: ApiUserResponse | AuthUser | null, fallback?: Partial<AuthUser>): AuthUser {
+    if (!response) {
+      return { ...(this.currentUser ?? { email: '' }), ...fallback };
+    }
+
+    if ('data' in response) {
+      const data = response.data;
+      if (data && 'user' in data && data.user) return data.user;
+      if (data && 'email' in data) return data;
+    }
+    if ('user' in response && response.user) return response.user;
+    if ('email' in response) return response;
+
+    return { ...(this.currentUser ?? { email: '' }), ...fallback };
   }
 
   private readSavedAuth(): LoginResponse | null {

@@ -6,6 +6,7 @@ import { Login } from './module/admin/login/login';
 import { Students } from './module/admin/student/student';
 import { CategoryList } from './module/admin/categories/category-list/category-list';
 import { adminGuard } from './guards/admin.guard';
+import { AdminProfile } from './module/admin/profile/admin-profile';
 
 export const routes: Routes = [
   { path: 'admin/login', component: Login },
@@ -19,6 +20,7 @@ export const routes: Routes = [
       { path: 'courses', children: COURSES_ROUTES },
       { path: 'students', component: Students },
       { path: 'categories', component: CategoryList },
+      { path: 'profile', component: AdminProfile },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

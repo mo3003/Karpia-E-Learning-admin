@@ -73,7 +73,12 @@
                   placeholder="https://example.com/course-thumbnail.png"
                   class="w-full rounded-lg bg-[#F5F5F7] px-3.5 py-2.5 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
                 />
-                @if (form.controls.thumbnailUrl.value) {
+                @if (form.controls.thumbnailUrl.touched && form.controls.thumbnailUrl.hasError('required')) {
+                  <p class="mt-1 text-xs text-red-600" role="alert">Thumbnail URL is required.</p>
+                } @else if (form.controls.thumbnailUrl.touched && form.controls.thumbnailUrl.hasError('pattern')) {
+                  <p class="mt-1 text-xs text-red-600" role="alert">Enter a valid URL starting with http:// or https://.</p>
+                }
+                @if (form.controls.thumbnailUrl.valid && form.controls.thumbnailUrl.value) {
                   <img
                     [src]="form.controls.thumbnailUrl.value"
                     alt="Course thumbnail preview"

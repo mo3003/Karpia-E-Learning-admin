@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { finalize, timeout } from 'rxjs';
+import { Observable, finalize, forkJoin, map, of, switchMap, throwError, timeout } from 'rxjs';
 import { Student, StudentCreatePayload, StudentUpdatePayload } from '../../../models/student.model';
 import { StudentService } from '../../../services/student.service';
 import { environment } from '../../../environment/environment';
@@ -23,6 +23,7 @@ export class Students implements OnInit {
   private readonly failedAvatarIds = new Set<number>();
   isLoading = false;
   isSaving = false;
+  showValidationErrors = false;
   errorMessage = '';
   formErrorMessage = '';
 
@@ -111,6 +112,14 @@ export class Students implements OnInit {
     return student.active;
   }
 
+  get createEmailInvalid(): boolean {
+    return !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(this.createModel.email.trim());
+  }
+
+  get createPasswordTooShort(): boolean {
+    return this.createModel.password.length < 8;
+  }
+
   approveStudent(student: Student): void {
     if (this.isActive(student)) return;
 
@@ -128,9 +137,10 @@ export class Students implements OnInit {
   }
 
   saveStudent(): void {
+    this.showValidationErrors = true;
     const isCreating = this.editingStudentId === null;
     const email = isCreating ? this.createModel.email : this.formModel.email;
-    const invalidEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+    const invalidEmail = !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(email.trim());
     if (isCreating) {
       if (
         !this.createModel.username.trim() ||
@@ -141,7 +151,17 @@ export class Students implements OnInit {
         !this.createModel.phoneNumber.trim() ||
         !this.createModel.gender
       ) {
-        this.formErrorMessage = 'Complete all required fields. Password must be at least 8 characters.';
+        const errors: string[] = [];
+        if (invalidEmail) errors.push('Enter a complete, valid email address.');
+        if (this.createModel.password.length < 8) errors.push('Password must be at least 8 characters.');
+        if (
+          !this.createModel.username.trim() ||
+          !this.createModel.firstName.trim() ||
+          !this.createModel.lastName.trim() ||
+          !this.createModel.phoneNumber.trim() ||
+          !this.createModel.gender
+        ) errors.push('Complete all required fields.');
+        this.formErrorMessage = errors.join(' ');
         return;
       }
     } else if (
@@ -157,11 +177,12 @@ export class Students implements OnInit {
 
     this.isSaving = true;
     this.formErrorMessage = '';
+    this.showValidationErrors = false;
 
     const request$ =
       this.editingStudentId !== null
         ? this.studentService.updateStudent(this.editingStudentId, this.formModel)
-        : this.studentService.createStudent({
+        : this.checkForDuplicateStudent({
             ...this.createModel,
             username: this.createModel.username.trim(),
             email: this.createModel.email.trim(),
@@ -186,13 +207,30 @@ export class Students implements OnInit {
           this.loadStudents();
           this.changeDetector.markForCheck();
         },
-        error: (err: { status?: number; name?: string }) => {
-          this.formErrorMessage =
+        error: (err: {
+          status?: number;
+          name?: string;
+          error?: { message?: unknown } | string;
+        }) => {
+          const apiMessage =
+            typeof err.error === 'object' && typeof err.error?.message === 'string'
+              ? err.error.message
+              : typeof err.error === 'string'
+                ? err.error
+                : '';
+          const isDuplicateUser =
+            err.status === 409 ||
+            /duplicate key|unique constraint|already exists/i.test(apiMessage);
+
+          this.formErrorMessage = isDuplicateUser
+            ? 'This user already exists. Please use a different email or username.'
+            : apiMessage || (
             err.status === 403
               ? 'You do not have permission to save student records.'
               : err.name === 'TimeoutError'
                 ? 'The student update request timed out. Please try again.'
-                : 'Failed to save student. Please check your input and try again.';
+                : 'Failed to save student. Please check your input and try again.'
+            );
           this.changeDetector.markForCheck();
         },
       });
@@ -268,6 +306,46 @@ export class Students implements OnInit {
           this.changeDetector.markForCheck();
         },
       });
+  }
+
+  private checkForDuplicateStudent(payload: StudentCreatePayload): Observable<Student> {
+    const pageSize = 100;
+
+    return this.studentService.getStudents(0, pageSize).pipe(
+      switchMap((firstPage) => {
+        const remainingPages = Math.max(0, (firstPage.totalPages ?? 1) - 1);
+        const pages$ = remainingPages
+          ? forkJoin(
+              Array.from({ length: remainingPages }, (_, index) =>
+                this.studentService.getStudents(index + 1, pageSize)
+              )
+            ).pipe(map((pages) => [firstPage, ...pages]))
+          : of([firstPage]);
+
+        return pages$.pipe(
+          switchMap((pages) => {
+            const existingStudents = pages.flatMap((page) => page.content ?? []);
+            const usernameTaken = existingStudents.some(
+              (student) => student.username?.trim().toLocaleLowerCase() === payload.username.toLocaleLowerCase()
+            );
+            const emailTaken = existingStudents.some(
+              (student) => student.email.trim().toLocaleLowerCase() === payload.email.toLocaleLowerCase()
+            );
+
+            if (usernameTaken || emailTaken) {
+              const duplicateField = usernameTaken ? 'Username' : 'Email';
+              const duplicateValue = usernameTaken ? payload.username : payload.email;
+              return throwError(() => ({
+                status: 409,
+                error: { message: `${duplicateField} ${duplicateValue} already exists.` },
+              }));
+            }
+
+            return this.studentService.createStudent(payload);
+          })
+        );
+      })
+    );
   }
 
   private createEmptyForm(): StudentUpdatePayload {

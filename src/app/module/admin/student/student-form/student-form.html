@@ -39,15 +39,19 @@
           <div>
             <label for="studentEmail" class="mb-2 block text-xs font-medium text-slate-700">Email</label>
             <input id="studentEmail" type="email" formControlName="email" placeholder="serey19@gmail.com" class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20" />
-            @if (form.controls.email.touched && form.controls.email.invalid) {
-              <p class="mt-1 text-[11px] text-red-600">Enter a valid email address.</p>
+            @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+              <p role="alert" class="mt-1 text-[11px] text-red-600">Email is required.</p>
+            } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+              <p role="alert" class="mt-1 text-[11px] text-red-600">Enter a complete email address, such as name@example.com.</p>
             }
           </div>
           <div>
             <label for="studentPassword" class="mb-2 block text-xs font-medium text-slate-700">Password</label>
             <input id="studentPassword" type="password" formControlName="password" minlength="8" placeholder="At least 8 characters" class="w-full rounded-lg bg-[#F5F5F7] px-4 py-3 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20" />
-            @if (form.controls.password.touched && form.controls.password.invalid) {
-              <p class="mt-1 text-[11px] text-red-600">Password must be at least 8 characters.</p>
+            @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+              <p role="alert" class="mt-1 text-[11px] text-red-600">Password is required.</p>
+            } @else if (form.controls.password.touched && form.controls.password.hasError('minlength')) {
+              <p role="alert" class="mt-1 text-[11px] text-red-600">Password must be at least 8 characters.</p>
             }
           </div>
           <div>

@@ -82,14 +82,24 @@ export class CategoryList implements OnInit {
         this.loadCategories();
       },
       error: (err) => {
+        const responseBody = err?.error;
+        const validationErrors = responseBody?.errors;
+        const validationMessage =
+          typeof validationErrors === 'string'
+            ? validationErrors
+            : validationErrors && typeof validationErrors === 'object'
+              ? Object.values(validationErrors).filter((message) => typeof message === 'string').join(' ')
+              : '';
         const serverMessage =
-          typeof err?.error === 'string'
-            ? err.error
-            : err?.error?.message ?? err?.error?.detail ?? err?.message;
+          (typeof responseBody === 'string' ? responseBody : '') ||
+          validationMessage ||
+          responseBody?.message ||
+          responseBody?.detail ||
+          err?.message;
 
         this.errorMessage.set(
           serverMessage
-            ? `Unable to save category (${err.status}): ${serverMessage}`
+            ? String(serverMessage)
             : `Unable to save category (${err.status ?? 'error'}).`
         );
         this.isSaving.set(false);

@@ -211,10 +211,16 @@
           <div class="flex flex-col gap-1.5">
             <label for="studentEmail" class="text-xs font-medium text-gray-700">Email</label>
             <input id="studentEmail" type="email" name="email" [(ngModel)]="createModel.email" required placeholder="Type Here" class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none" />
+            @if (showValidationErrors && createEmailInvalid) {
+              <p role="alert" class="text-[11px] text-red-600">Enter a complete email address with at least two letters after the final dot, such as name@example.com.</p>
+            }
           </div>
           <div class="flex flex-col gap-1.5">
             <label for="studentPassword" class="text-xs font-medium text-gray-700">Password</label>
             <input id="studentPassword" type="password" name="password" [(ngModel)]="createModel.password" required minlength="8" placeholder="At least 8 characters" class="rounded-md border border-gray-200 bg-white px-3 py-2.5 text-[13px] text-gray-800 focus:border-[#361858] focus:outline-none" />
+            @if (showValidationErrors && createPasswordTooShort) {
+              <p role="alert" class="text-[11px] text-red-600">Password must be at least 8 characters.</p>
+            }
           </div>
           <div class="flex flex-col gap-1.5">
             <label for="studentPhone" class="text-xs font-medium text-gray-700">Phone number</label>

@@ -24,6 +24,7 @@ export class Students implements OnInit {
   isLoading = false;
   isSaving = false;
   showValidationErrors = false;
+  showCreatePassword = false;
   errorMessage = '';
   formErrorMessage = '';
 
@@ -50,6 +51,7 @@ export class Students implements OnInit {
   openCreateForm(): void {
     this.editingStudentId = null;
     this.formErrorMessage = '';
+    this.showCreatePassword = false;
     this.formModel = this.createEmptyForm();
     this.createModel = this.createEmptyCreateForm();
     this.viewMode = 'form';

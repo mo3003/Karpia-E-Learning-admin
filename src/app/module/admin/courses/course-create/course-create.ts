@@ -2,9 +2,11 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormArray,
+  AbstractControl,
   FormBuilder,
   FormGroup,
   ReactiveFormsModule,
+  ValidationErrors,
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -14,12 +16,21 @@ import { CategoryService } from '../../../../services/category.service';
 import { Category } from '../../../../models/category.model';
 import { Course } from '../../../../models/course.model';
 import { forkJoin, of, switchMap, throwError } from 'rxjs';
+import { ChapterFormValue } from '../../../../models/course.model';
 
-interface ChapterFormValue {
-  id: number | null;
-  chapterOrder: number | null;
-  title: string;
-  contentUrl: string;
+
+function httpUrlValidator(control: AbstractControl): ValidationErrors | null {
+  const value = typeof control.value === 'string' ? control.value.trim() : '';
+  if (!value) return null;
+
+  try {
+    const url = new URL(value);
+    const isHttp = url.protocol === 'http:' || url.protocol === 'https:';
+    const hasCompleteHost = url.hostname.includes('.') && url.hostname.split('.').every(Boolean);
+    return isHttp && hasCompleteHost ? null : { url: true };
+  } catch {
+    return { url: true };
+  }
 }
 
 @Component({
@@ -117,7 +128,7 @@ export class CourseCreate implements OnInit {
       id: [null as number | null],
       chapterOrder: [null as number | null],
       title: ['', Validators.required],
-      contentUrl: [contentUrl, [Validators.required, Validators.pattern(/^https?:\/\/.+/i)]],
+      contentUrl: [contentUrl, [Validators.required, httpUrlValidator]],
     });
   }
 

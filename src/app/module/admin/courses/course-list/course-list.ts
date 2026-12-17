@@ -1,4 +1,3 @@
-// courses/course-list/course-list.component.ts
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';

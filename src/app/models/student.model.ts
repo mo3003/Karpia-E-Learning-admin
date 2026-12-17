@@ -46,3 +46,27 @@ export interface StudentCreatePayload {
   phoneNumber: string;
   gender: string;
 }
+export interface StudentApiItem {
+  id?: number;
+  studentId?: number;
+  username?: string;
+  name?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  phoneNumber?: string;
+  gender?: string;
+  avatarUrl?: string;
+  active?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface StudentApiPage {
+  content?: StudentApiItem[];
+  totalElements?: number;
+  totalPages?: number;
+  number?: number;
+  size?: number;
+}

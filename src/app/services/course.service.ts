@@ -3,67 +3,16 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, concatMap, from, map, of, tap, toArray } from 'rxjs';
 import { Course } from '../models/course.model';
 import { environment } from '../environment/environment';
+import {
+  CourseApiItem,
+  CourseApiResponse,
+  CourseChapterApiItem,
+  CourseChaptersResponse,
+  ChapterWritePayload,
+  ChapterSavePayload,
+  CourseWritePayload
+} from '../models/course.model';
 
-interface CourseApiItem {
-  id?: number;
-  courseId?: number;
-  title?: string;
-  name?: string;
-  description?: string;
-  language?: string;
-  skillLevel?: string;
-  categoryId?: number;
-  category?: string | { id?: number; name?: string; categoryName?: string };
-  categoryName?: string;
-  unitsCount?: number;
-  totalUnits?: number;
-  publishDate?: string;
-  publishedAt?: string;
-  createdAt?: string;
-  thumbnail?: string;
-  thumbnailUrl?: string;
-  imageUrl?: string;
-  coverImage?: string;
-  contentUrl?: string;
-  chapters?: Course['chapters'];
-}
-
-interface CourseApiResponse {
-  data?: CourseApiItem[] | CourseApiItem | { content?: CourseApiItem[]; courses?: CourseApiItem[] };
-  content?: CourseApiItem[];
-}
-
-export interface CourseWritePayload {
-  categoryId: number;
-  title: string;
-  description: string;
-  thumbnailUrl: string;
-  language: string;
-  skillLevel: string;
-}
-
-export interface ChapterWritePayload {
-  title: string;
-  contentUrl: string;
-}
-
-export interface ChapterSavePayload extends ChapterWritePayload {
-  id?: number | null;
-}
-
-interface CourseChapterApiItem {
-  id: number;
-  courseId: number;
-  title: string;
-  contentUrl: string;
-  chapterOrder: number;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-interface CourseChaptersResponse {
-  data?: CourseChapterApiItem[] | { chapters?: CourseChapterApiItem[] };
-}
 
 @Injectable({ providedIn: 'root' })
 export class CourseService {

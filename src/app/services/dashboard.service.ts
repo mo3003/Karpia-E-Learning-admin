@@ -3,60 +3,15 @@ import { HttpClient } from '@angular/common/http';
 import { HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { environment } from '../environment/environment';
+import {
+  DashboardStatistics,
+  DashboardCourse,
+  DashboardStatisticsResponse,
+  CourseApiResponse,
+  CourseApiItem
+} from '../models/dashboard.model';
 
-export interface CourseDistribution {
-  categoryId: number;
-  categoryName: string;
-  courseCount: number;
-}
 
-export interface MonthlyStudentGrowth {
-  month: string;
-  studentCount: number;
-}
-
-export interface DashboardStatistics {
-  totalStudents: number;
-  totalCourses: number;
-  totalCategories: number;
-  courseDistribution: CourseDistribution[];
-  monthlyStudentGrowth: MonthlyStudentGrowth[];
-}
-
-export interface DashboardCourse {
-  id: number;
-  title: string;
-  description?: string;
-  category: string;
-  thumbnail?: string;
-  unitsCount?: number;
-}
-
-interface DashboardStatisticsResponse {
-  data: DashboardStatistics;
-}
-
-interface CourseApiItem {
-  id?: number;
-  courseId?: number;
-  title?: string;
-  name?: string;
-  description?: string;
-  category?: string | { name?: string; categoryName?: string };
-  categoryName?: string;
-  thumbnail?: string;
-  thumbnailUrl?: string;
-  imageUrl?: string;
-  coverImage?: string;
-  unitsCount?: number;
-  totalUnits?: number;
-  chapters?: unknown[];
-}
-
-interface CourseApiResponse {
-  data?: CourseApiItem[] | { content?: CourseApiItem[]; courses?: CourseApiItem[] };
-  content?: CourseApiItem[];
-}
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {

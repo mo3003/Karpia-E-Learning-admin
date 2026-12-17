@@ -17,6 +17,7 @@ export class StudentForm {
   private router = inject(Router);
 
   genders = ['MALE', 'FEMALE', 'OTHER'];
+  showPassword = false;
   saving = signal(false);
   errorMessage = signal('');
 

@@ -7,33 +7,11 @@ import {
   StudentCreatePayload,
   StudentPageResponse,
   StudentUpdatePayload,
+  StudentApiPage,
+  StudentApiItem
 } from '../models/student.model';
 import { environment } from '../environment/environment';
 
-interface StudentApiItem {
-  id?: number;
-  studentId?: number;
-  username?: string;
-  name?: string;
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  phone?: string;
-  phoneNumber?: string;
-  gender?: string;
-  avatarUrl?: string;
-  active?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-interface StudentApiPage {
-  content?: StudentApiItem[];
-  totalElements?: number;
-  totalPages?: number;
-  number?: number;
-  size?: number;
-}
 
 @Injectable({
   providedIn: 'root',

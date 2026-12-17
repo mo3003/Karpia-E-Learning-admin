@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DashboardCourse, DashboardService } from '../../../services/dashboard.service';
+import { DashboardService } from '../../../services/dashboard.service';
+import { DashboardCourse } from '../../../models/dashboard.model';
 
 @Component({
   imports: [RouterLink],

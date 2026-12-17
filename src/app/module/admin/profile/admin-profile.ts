@@ -1,7 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { finalize, timeout } from 'rxjs';
-import { AuthService, AuthUser } from '../../../services/auth.service';
+import { AuthService } from '../../../services/auth.service';
+import { AuthUser } from '../../../models/auth.model';
 
 @Component({
   selector: 'app-admin-profile',

@@ -152,13 +152,20 @@
                   class="min-w-[180px] flex-1 rounded-lg bg-[#F5F5F7] px-3.5 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
                 />
 
-                <input
-                  type="url"
-                  formControlName="contentUrl"
-                  placeholder="https://www.youtube.com/watch?v=..."
-                  aria-label="Chapter YouTube URL"
-                  class="w-full rounded-lg bg-[#F5F5F7] px-3.5 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20 sm:w-64"
-                />
+                <div class="w-full sm:w-64">
+                  <input
+                    type="url"
+                    formControlName="contentUrl"
+                    placeholder="https://www.youtube.com/watch?v=..."
+                    aria-label="Chapter content URL"
+                    class="w-full rounded-lg bg-[#F5F5F7] px-3.5 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B2366]/20"
+                  />
+                  @if (chapter.get('contentUrl')?.touched && chapter.get('contentUrl')?.hasError('required')) {
+                    <p class="mt-1 text-[11px] text-red-600" role="alert">Course content URL is required.</p>
+                  } @else if (chapter.get('contentUrl')?.touched && chapter.get('contentUrl')?.hasError('url')) {
+                    <p class="mt-1 text-[11px] text-red-600" role="alert">Enter a valid link starting with http:// or https://.</p>
+                  }
+                </div>
 
                 @if (youtubeEmbedUrl(chapter.get('contentUrl')?.value); as videoUrl) {
                   <iframe

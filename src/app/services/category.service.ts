@@ -3,19 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../environment/environment';
 import { Category } from '../models/category.model';
+import { CategoryApiItem, CategoryApiResponse } from '../models/category.model';
 
-interface CategoryApiItem {
-  id?: number;
-  categoryId?: number;
-  name?: string;
-  categoryName?: string;
-  description?: string;
-}
-
-interface CategoryApiResponse {
-  data?: CategoryApiItem[] | { content?: CategoryApiItem[]; categories?: CategoryApiItem[] };
-  content?: CategoryApiItem[];
-}
 
 @Injectable({ providedIn: 'root' })
 export class CategoryService {

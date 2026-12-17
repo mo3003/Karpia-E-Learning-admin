@@ -2,40 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, switchMap, tap } from 'rxjs';
 import { environment } from '../environment/environment';
+import { AuthUser, ApiLoginResponse, LoginResponse, ApiUserResponse } from '../models/auth.model';
 
-export interface AuthUser {
-  id?: number;
-  userId?: number;
-  adminId?: number;
-  name?: string;
-  username?: string;
-  email: string;
-  firstName?: string;
-  lastName?: string;
-  phoneNumber?: string;
-  role?: string;
-  roles?: string[];
-}
-
-export interface LoginResponse {
-  token: string;
-  user: AuthUser;
-}
-
-interface ApiLoginResponse {
-  success?: boolean;
-  message?: string;
-  errors?: Record<string, unknown> | null;
-  data?: {
-    user?: AuthUser;
-    token?: { accessToken?: string };
-  } | null;
-}
-
-interface ApiUserResponse {
-  data?: AuthUser | { user?: AuthUser } | null;
-  user?: AuthUser;
-}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
